@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swim Tracker — Meredith Ma</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --navy: #080f1e;
+            --deep: #0b1628;
+            --mid: #0d2040;
+            --accent: #3ab5e6;
+            --accent2: #5dd9c1;
+            --gold: #e8c97a;
+            --text: #e8f0f8;
+            --muted: #7a9ab8;
+            --glass: rgba(255,255,255,0.04);
+            --glass-border: rgba(58,181,230,0.15);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--navy);
+            background-image: url('pool-bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 300;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── ANIMATED BACKGROUND ── */
+        .bg-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+            /* Dark navy overlay on top of the photo */
+            background-color: rgba(8, 15, 30, 0.82);
+        }
+
+        .wave {
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            border-radius: 43%;
+            opacity: 0.045;
+        }
+        .wave-1 {
+            background: radial-gradient(ellipse at center, var(--accent) 0%, transparent 70%);
+            animation: drift 18s ease-in-out infinite;
+        }
+        .wave-2 {
+            background: radial-gradient(ellipse at center, var(--accent2) 0%, transparent 65%);
+            animation: drift 24s ease-in-out infinite reverse;
+            animation-delay: -8s;
+        }
+        .wave-3 {
+            background: radial-gradient(ellipse at center, #4060c8 0%, transparent 60%);
+            animation: drift 30s ease-in-out infinite;
+            animation-delay: -15s;
+            opacity: 0.03;
+        }
+
+        @keyframes drift {
+            0%,100% { transform: translate(0,0) rotate(0deg) scale(1); }
+            33%      { transform: translate(3%,5%) rotate(120deg) scale(1.05); }
+            66%      { transform: translate(-3%,-3%) rotate(240deg) scale(0.97); }
+        }
+
+        /* Lane lines */
+        .lanes {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 50vh;
+            background: repeating-linear-gradient(
+                to right,
+                transparent 0,
+                transparent calc(100% / 8 - 1px),
+                rgba(58,181,230,0.04) calc(100% / 8 - 1px),
+                rgba(58,181,230,0.04) calc(100% / 8)
+            );
+            mask-image: linear-gradient(to top, rgba(0,0,0,0.4) 0%, transparent 100%);
+        }
+
+        /* Floating orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: float-orb linear infinite;
+            pointer-events: none;
+        }
+        .orb-1 {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(58,181,230,0.12), transparent 70%);
+            top: 10%; left: 5%;
+            animation-duration: 20s;
+            animation-delay: 0s;
+        }
+        .orb-2 {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(93,217,193,0.08), transparent 70%);
+            top: 50%; right: 5%;
+            animation-duration: 27s;
+            animation-delay: -10s;
+        }
+        .orb-3 {
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(64,96,200,0.1), transparent 70%);
+            bottom: 20%; left: 40%;
+            animation-duration: 22s;
+            animation-delay: -5s;
+        }
+
+        @keyframes float-orb {
+            0%,100% { transform: translateY(0) translateX(0); }
+            25%      { transform: translateY(-30px) translateX(20px); }
+            50%      { transform: translateY(-15px) translateX(-15px); }
+            75%      { transform: translateY(20px) translateX(10px); }
+        }
+
+        /* ── LAYOUT ── */
+        .page {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* ── NAV ── */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 2rem 0 1rem;
+            opacity: 0;
+            animation: fade-down 0.7s ease forwards;
+            animation-delay: 0.1s;
+        }
+
+        .nav-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover { color: var(--text); }
+
+        /* ── HERO ── */
+        .hero {
+            min-height: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            padding-top: 3rem;
+            padding-bottom: 4rem;
+        }
+
+        .hero-eyebrow {
+            font-size: 0.75rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            opacity: 0;
+            animation: fade-up 0.7s ease forwards;
+            animation-delay: 0.3s;
+        }
+
+        .hero-eyebrow::before {
+            content: '';
+            display: block;
+            width: 32px;
+            height: 1px;
+            background: var(--accent);
+        }
+
+        .hero-name {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 7rem);
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -0.02em;
+            color: var(--text);
+            margin-bottom: 0.3em;
+            opacity: 0;
+            animation: fade-up 0.8s ease forwards;
+            animation-delay: 0.45s;
+        }
+
+        .hero-name em {
+            font-style: italic;
+            color: var(--accent);
+            display: block;
+        }
+
+        .hero-sub {
+            font-size: clamp(0.95rem, 2vw, 1.15rem);
+            color: var(--muted);
+            max-width: 480px;
+            line-height: 1.7;
+            margin-top: 1.5rem;
+            margin-bottom: 3rem;
+            opacity: 0;
+            animation: fade-up 0.8s ease forwards;
+            animation-delay: 0.6s;
+        }
+
+        /* ── SEARCH ── */
+        .search-wrap {
+            position: relative;
+            max-width: 540px;
+            opacity: 0;
+            animation: fade-up 0.8s ease forwards;
+            animation-delay: 0.75s;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1.25rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 1rem;
+            pointer-events: none;
+            transition: color 0.3s;
+        }
+
+        #swimmerSearch {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            padding: 1.1rem 1.5rem 1.1rem 3rem;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            font-weight: 300;
+            outline: none;
+            transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+            backdrop-filter: blur(12px);
+        }
+
+        #swimmerSearch::placeholder { color: var(--muted); }
+
+        #swimmerSearch:focus {
+            border-color: var(--accent);
+            background: rgba(58,181,230,0.06);
+            box-shadow: 0 0 0 4px rgba(58,181,230,0.08), 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        #swimmerSearch:focus + .search-icon,
+        .search-wrap:focus-within .search-icon { color: var(--accent); }
+
+        #searchResults {
+            position: fixed;
+            background: rgba(11,22,40,0.98);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            backdrop-filter: blur(20px);
+            overflow-y: auto;
+            max-height: 400px;
+            box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+            z-index: 99999;
+            transform-origin: top;
+            animation: dropdown-open 0.2s ease;
+        }
+
+        @keyframes dropdown-open {
+            from { opacity: 0; transform: scaleY(0.95); }
+            to   { opacity: 1; transform: scaleY(1); }
+        }
+
+        #searchResults.hidden { display: none; }
+
+        .result-item {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .result-item:last-child { border-bottom: none; }
+        .result-item:hover { background: rgba(58,181,230,0.1); }
+
+        .result-name {
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--text);
+        }
+        .result-team {
+            font-size: 0.8rem;
+            color: var(--muted);
+            letter-spacing: 0.05em;
+        }
+        .result-arrow {
+            color: var(--accent);
+            opacity: 0;
+            transition: opacity 0.2s, transform 0.2s;
+            font-size: 0.9rem;
+        }
+        .result-item:hover .result-arrow {
+            opacity: 1;
+            transform: translateX(3px);
+        }
+
+        /* ── QUICK LINKS ── */
+        .links-section {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            opacity: 0;
+            animation: fade-up 0.8s ease forwards;
+            animation-delay: 0.9s;
+        }
+
+        .pill-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1.4rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 400;
+            text-decoration: none;
+            letter-spacing: 0.03em;
+            transition: transform 0.25s, box-shadow 0.25s, background 0.25s;
+        }
+
+        .pill-primary {
+            background: var(--accent);
+            color: var(--navy);
+        }
+        .pill-primary:hover {
+            background: #5dc8f0;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(58,181,230,0.35);
+        }
+
+        .pill-ghost {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--text);
+        }
+        .pill-ghost:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(58,181,230,0.1);
+        }
+
+        .scroll-hint { display: none; }
+
+        /* ── FEATURES SECTION ── */
+        .features-section {
+            padding: 2rem 0 4rem;
+        }
+
+        .section-label {
+            font-size: 0.7rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--accent2);
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .section-label::before {
+            content: '';
+            display: block;
+            width: 24px;
+            height: 1px;
+            background: var(--accent2);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5px;
+            background: var(--glass-border);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .feature-card {
+            background: var(--deep);
+            padding: 2.5rem;
+            transition: background 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 2px;
+            background: linear-gradient(to right, var(--accent), var(--accent2));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        .feature-card:hover { background: rgba(13,32,64,0.9); }
+        .feature-card:hover::before { transform: scaleX(1); }
+
+        .feature-icon {
+            font-size: 1.8rem;
+            margin-bottom: 1.2rem;
+            display: block;
+            transition: transform 0.3s;
+        }
+        .feature-card:hover .feature-icon { transform: scale(1.1) rotate(-5deg); }
+
+        .feature-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.6rem;
+            color: var(--text);
+        }
+
+        .feature-desc {
+            font-size: 0.88rem;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        /* ── STATS BAND ── */
+        .stats-band {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 4rem 2rem;
+            margin: 0 0 6rem;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            backdrop-filter: blur(12px);
+        }
+
+        .stat-item { text-align: center; }
+
+        .stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 900;
+            line-height: 1;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-top: 0.5rem;
+        }
+
+        .stat-divider {
+            width: 1px;
+            height: 60px;
+            background: var(--glass-border);
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            border-top: 1px solid var(--glass-border);
+            padding: 2.5rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+
+        footer .footer-brand {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: var(--accent);
+        }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fade-up {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fade-down {
+            from { opacity: 0; transform: translateY(-16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(32px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ── WATER RIPPLE cursor ── */
+        .ripple {
+            position: fixed;
+            border-radius: 50%;
+            transform: scale(0);
+            background: rgba(58,181,230,0.15);
+            animation: ripple-out 0.7s ease-out forwards;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        @keyframes ripple-out {
+            to { transform: scale(4); opacity: 0; }
+        }
+
+        /* ── MOBILE ── */
+        @media (max-width: 640px) {
+            .stats-band { flex-direction: column; gap: 2rem; }
+            .stat-divider { width: 60px; height: 1px; }
+            .links-section { flex-direction: column; }
+            nav .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="bg-canvas">
+    <div class="wave wave-1"></div>
+    <div class="wave wave-2"></div>
+    <div class="wave wave-3"></div>
+    <div class="lanes"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+</div>
+
+<div class="page">
+
+    <!-- Nav -->
+    <nav>
+        <a href="home.html" class="nav-logo">SwimTracker</a>
+        <ul class="nav-links">
+            <li><a href="standards.html">Standards</a></li>
+            <li><a href="index.html">Swimmers</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero" style="position:relative;">
+        <div class="hero-eyebrow">Meredith Ma</div>
+        <h1 class="hero-name">
+            All Your Swim Data<em>In one Place.</em>
+        </h1>
+        <p class="hero-sub">This tracker was made to help you improve. Track personal bests, visualize progress across every event, and see exactly how close you are to the next standard.</p>
+
+        <div class="search-wrap">
+            <input
+                type="text"
+                id="swimmerSearch"
+                placeholder="Search swimmer or team…"
+                autocomplete="off"
+            />
+            <span class="search-icon">⌕</span>
+        </div>
+        <div id="searchResults" class="hidden"></div>
+
+        <div class="links-section">
+            <a href="standards.html" class="pill-link pill-primary">📊 Time Standards</a>
+            <a href="index.html" class="pill-link pill-ghost">🏊 Swimmer Profiles</a>
+        </div>
+
+        <div class="scroll-hint">
+            <span>Explore</span>
+            <div class="scroll-arrow"></div>
+        </div>
+    </section>
+
+    <!-- Stats band -->
+    <div class="stats-band reveal">
+        <div class="stat-item">
+            <div class="stat-number" id="statSwimmers">—</div>
+            <div class="stat-label">Swimmers Tracked</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-number" id="statTimes">—</div>
+            <div class="stat-label">Total Times Logged</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-number" id="statMeets">—</div>
+            <div class="stat-label">Meets Imported</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <div class="stat-number">3</div>
+            <div class="stat-label">Courses (SCY · LCM · SCM)</div>
+        </div>
+    </div>
+
+    <!-- Features -->
+    <section class="features-section">
+        <div class="section-label reveal">What You Can Do</div>
+        <div class="features-grid reveal">
+            <div class="feature-card">
+                <span class="feature-icon">🏆</span>
+                <div class="feature-title">Best Times</div>
+                <p class="feature-desc">Personal records for every event across SCY, LCM, and SCM — all in one place.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">📈</span>
+                <div class="feature-title">Progress Charts</div>
+                <p class="feature-desc">Interactive charts show improvement trends over time, season by season.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">🎯</span>
+                <div class="feature-title">Standards Comparison</div>
+                <p class="feature-desc">See exactly how far you are from A, AA, AAA, Far Westerns, and more.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">🔢</span>
+                <div class="feature-title">Age Adjustment</div>
+                <p class="feature-desc">Project times across age groups to understand your trajectory.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">📅</span>
+                <div class="feature-title">Meet History</div>
+                <p class="feature-desc">Every time, every meet, every placement — fully searchable history.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">🔍</span>
+                <div class="feature-title">Instant Search</div>
+                <p class="feature-desc">Find any swimmer or team instantly with live search across the full database.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="reveal">
+        <span class="footer-brand">SwimTracker</span>
+        <span>Built for Meredith Ma · Pacific Swimming</span>
+    </footer>
+
+</div>
+
+<script>
+    const API_BASE = 'http://localhost:8000';
+    let allSwimmers = [];
+
+    function formatName(name) {
+        if (name.includes(',')) {
+            const [last, first] = name.split(',').map(s => s.trim());
+            return `${first} ${last}`;
+        }
+        return name;
+    }
+
+    // Animate stat numbers counting up
+    function animateCount(el, target, duration = 1200) {
+        if (isNaN(target) || target === 0) { el.textContent = target.toLocaleString(); return; }
+        const start = performance.now();
+        const step = ts => {
+            const progress = Math.min((ts - start) / duration, 1);
+            const ease = 1 - Math.pow(1 - progress, 3);
+            el.textContent = Math.floor(ease * target).toLocaleString();
+            if (progress < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+    }
+
+    async function loadSwimmers() {
+        try {
+            const res = await fetch(`${API_BASE}/swimmers`);
+            allSwimmers = await res.json();
+            animateCount(document.getElementById('statSwimmers'), allSwimmers.length);
+        } catch(e) {
+            console.warn('Could not reach API:', e);
+        }
+    }
+
+    async function loadStats() {
+        try {
+            const [timesRes, meetsRes] = await Promise.all([
+                fetch(`${API_BASE}/stats/times`),
+                fetch(`${API_BASE}/stats/meets`)
+            ]);
+            if (timesRes.ok) {
+                const t = await timesRes.json();
+                animateCount(document.getElementById('statTimes'), t.count);
+            }
+            if (meetsRes.ok) {
+                const m = await meetsRes.json();
+                animateCount(document.getElementById('statMeets'), m.count);
+            }
+        } catch(e) {}
+    }
+
+    // Search
+    const input = document.getElementById('swimmerSearch');
+    const results = document.getElementById('searchResults');
+
+    function positionResults() {
+        const rect = input.getBoundingClientRect();
+        results.style.top = (rect.bottom + 8) + 'px';
+        results.style.left = rect.left + 'px';
+        results.style.width = rect.width + 'px';
+    }
+
+    function showResults() {
+        positionResults();
+        results.classList.remove('hidden');
+    }
+
+    input.addEventListener('input', e => {
+        const q = e.target.value.toLowerCase().trim();
+        if (!q) { results.classList.add('hidden'); return; }
+
+        const filtered = allSwimmers.filter(s => {
+            const name = s.name.toLowerCase();
+            const team = s.team ? s.team.name.toLowerCase() : '';
+            return name.includes(q) || team.includes(q);
+        }).slice(0, 8);
+
+        if (!filtered.length) {
+            results.innerHTML = '<div class="result-item"><span class="result-name" style="color:var(--muted)">No swimmers found</span></div>';
+        } else {
+            results.innerHTML = filtered.map(s => `
+                <div class="result-item" onclick="goToSwimmer(${s.id})">
+                    <div>
+                        <div class="result-name">${formatName(s.name)}</div>
+                        <div class="result-team">${s.team ? s.team.name : 'No Team'}</div>
+                    </div>
+                    <span class="result-arrow">→</span>
+                </div>
+            `).join('');
+        }
+        showResults();
+    });
+
+    document.addEventListener('click', e => {
+        if (!input.contains(e.target) && !results.contains(e.target)) {
+            results.classList.add('hidden');
+        }
+    });
+
+    function goToSwimmer(id) {
+        window.location.href = `index.html?swimmer=${id}`;
+    }
+
+    // Scroll reveal
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Feature card stagger on reveal
+    const featuresGrid = document.querySelector('.features-grid');
+    const featObs = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.querySelectorAll('.feature-card').forEach((card, i) => {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(20px)';
+                    setTimeout(() => {
+                        card.style.transition = 'opacity 0.5s ease, transform 0.5s ease, background 0.3s';
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, i * 80);
+                });
+                featObs.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.15 });
+    if (featuresGrid) featObs.observe(featuresGrid);
+
+    // Water ripple on click
+    document.addEventListener('click', e => {
+        const ripple = document.createElement('div');
+        ripple.className = 'ripple';
+        const size = 60;
+        ripple.style.cssText = `
+            width:${size}px;height:${size}px;
+            left:${e.clientX - size/2}px;top:${e.clientY - size/2}px;
+        `;
+        document.body.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 700);
+    });
+
+    // Animate stat numbers counting up
+    function animateCount(el, target, duration = 1200) {
+        if (isNaN(target)) return;
+        const start = performance.now();
+        const step = ts => {
+            const progress = Math.min((ts - start) / duration, 1);
+            const ease = 1 - Math.pow(1 - progress, 3);
+            el.textContent = Math.floor(ease * target).toLocaleString();
+            if (progress < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+    }
+
+    loadSwimmers();
+    loadStats();
+</script>
+</body>
+</html>

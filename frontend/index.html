@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swimmer Profiles — Swim Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #eef4f8;
+            --surface: #ffffff;
+            --surface2: #f4f8fb;
+            --border: #c8dce9;
+            --border-strong: #a8c4d8;
+            --accent: #1a7fa8;
+            --accent2: #0e9e82;
+            --accent-light: #e4f2f8;
+            --text: #0f1f2e;
+            --text2: #2e4a5e;
+            --muted: #6b8fa8;
+            --green: #0a6e49;
+            --green-bg: #e8f5ef;
+            --red: #b03030;
+            --red-bg: #fdf0f0;
+            --gold: #7a5e0a;
+            --gold-bg: #fdf6e3;
+        }
+
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-weight: 300; min-height: 100vh; }
+        body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse at 5% 5%, rgba(26,127,168,0.06) 0%, transparent 50%), radial-gradient(ellipse at 95% 95%, rgba(14,158,130,0.04) 0%, transparent 50%); }
+
+        .page { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 0 2rem 4rem; }
+
+        nav { display: flex; align-items: center; justify-content: space-between; padding: 1.5rem 0; border-bottom: 1px solid var(--border); margin-bottom: 2.5rem; animation: fade-down 0.5s ease forwards; }
+        .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--accent); text-decoration: none; letter-spacing: 0.04em; }
+        .nav-back { font-size: 0.8rem; color: var(--muted); text-decoration: none; letter-spacing: 0.1em; text-transform: uppercase; transition: color 0.2s; }
+        .nav-back:hover { color: var(--accent); }
+
+        .page-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 900; line-height: 1; margin-bottom: 2rem; opacity: 0; animation: fade-up 0.6s ease forwards; animation-delay: 0.1s; }
+        .page-title em { font-style: italic; color: var(--accent); }
+
+        .cards-stack { border: 1px solid var(--border); margin-bottom: 2rem; overflow: visible; }
+        .card { background: var(--surface); padding: 1.75rem 2rem; border-bottom: 1px solid var(--border); opacity: 0; animation: fade-up 0.55s ease forwards; }
+        .card:last-child { border-bottom: none; }
+        .card:nth-child(1) { animation-delay: 0.15s; }
+        .card:nth-child(2) { animation-delay: 0.25s; }
+        .card:nth-child(3) { animation-delay: 0.35s; }
+
+        .card-title { font-family: 'Playfair Display', serif; font-size: 0.85rem; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.6rem; }
+        .card-title::before { content: ''; display: block; width: 3px; height: 1em; background: linear-gradient(to bottom, var(--accent), var(--accent2)); }
+
+        /* Search */
+        .search-wrap { position: relative; }
+        .search-icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; font-size: 1rem; transition: color 0.2s; }
+        #swimmerSearch { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 0; padding: 0.85rem 1.1rem 0.85rem 2.75rem; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 300; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+        #swimmerSearch::placeholder { color: var(--muted); }
+        #swimmerSearch:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(26,127,168,0.1); }
+        .search-wrap:focus-within .search-icon { color: var(--accent); }
+
+        #swimmerResults { position: fixed; background: var(--surface); border: 1px solid var(--border-strong); overflow-y: auto; max-height: 360px; box-shadow: 0 8px 32px rgba(15,31,46,0.14); z-index: 99999; }
+        #swimmerResults.hidden { display: none; }
+        .result-item { padding: 0.8rem 1.2rem; cursor: pointer; border-bottom: 1px solid var(--border); transition: background 0.15s; display: flex; align-items: center; justify-content: space-between; }
+        .result-item:last-child { border-bottom: none; }
+        .result-item:hover { background: var(--accent-light); }
+        .result-name { font-size: 0.92rem; font-weight: 400; color: var(--text); }
+        .result-team { font-size: 0.77rem; color: var(--muted); }
+        .result-arrow { color: var(--accent); opacity: 0; transition: opacity 0.15s, transform 0.15s; }
+        .result-item:hover .result-arrow { opacity: 1; transform: translateX(3px); }
+
+        .selected-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--accent-light); border: 1px solid rgba(26,127,168,0.25); padding: 0.35rem 0.9rem; margin-top: 0.75rem; font-size: 0.82rem; color: var(--accent); }
+
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1.25rem; }
+        .info-label { font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+        .info-value { font-size: 0.98rem; color: var(--text); font-weight: 400; }
+
+        .controls-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+        .age-controls { display: flex; align-items: center; gap: 0.6rem; }
+        .age-label { font-size: 0.78rem; color: var(--muted); }
+        .age-btn { width: 28px; height: 28px; background: var(--surface2); border: 1px solid var(--border); color: var(--accent); font-size: 1rem; cursor: pointer; transition: background 0.15s; display: flex; align-items: center; justify-content: center; }
+        .age-btn:hover { background: var(--accent-light); border-color: var(--accent); }
+        .age-display { min-width: 2rem; text-align: center; font-weight: 500; color: var(--text); }
+        .reset-btn { padding: 0.25rem 0.7rem; background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 0.75rem; cursor: pointer; transition: all 0.15s; }
+        .reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .styled-select { background: var(--surface2); border: 1px solid var(--border); border-radius: 0; padding: 0.45rem 0.9rem; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.85rem; outline: none; cursor: pointer; }
+        .styled-select:focus { border-color: var(--accent); }
+
+        .empty-state { color: var(--muted); font-size: 0.88rem; }
+
+        /* Course badges */
+        .event-course { display: inline-block; font-size: 0.68rem; letter-spacing: 0.1em; padding: 0.15rem 0.45rem; font-family: 'DM Sans', sans-serif; font-weight: 500; }
+        .course-scy { background: rgba(26,127,168,0.1); color: var(--accent); }
+        .course-lcm { background: rgba(14,158,130,0.1); color: var(--accent2); }
+        .course-scm { background: rgba(122,94,10,0.1); color: var(--gold); }
+
+        /* Best times flat table */
+        .times-list-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        .times-list-table thead tr { border-bottom: 2px solid var(--border); }
+        .times-list-table th { padding: 0.5rem 0.75rem; text-align: left; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
+        .times-list-table tbody tr.main-row { border-bottom: 1px solid var(--border); transition: background 0.12s; }
+        .times-list-table tbody tr.main-row:hover { background: var(--accent-light); }
+        .times-list-table td { padding: 0.65rem 0.75rem; vertical-align: middle; }
+        .tl-time { font-family: monospace; font-size: 1rem; font-weight: 600; color: var(--accent); }
+        .tl-date { color: var(--muted); white-space: nowrap; font-size: 0.83rem; }
+        .tl-btn { padding: 0.22rem 0.6rem; font-size: 0.74rem; border: 1px solid; cursor: pointer; font-family: 'DM Sans', sans-serif; background: transparent; transition: all 0.15s; white-space: nowrap; }
+        .tl-btn-prog { border-color: rgba(14,158,130,0.4); color: var(--accent2); }
+        .tl-btn-prog:hover { background: rgba(14,158,130,0.07); }
+        .tl-btn-times { border-color: var(--border); color: var(--muted); margin-left: 0.35rem; }
+        .tl-btn-times:hover { border-color: var(--accent); color: var(--accent); }
+        .expand-row { background: var(--surface2); }
+        .expand-row td { padding: 0; }
+        .expand-inner { padding: 1rem 1.5rem 1.25rem; border-top: 1px solid var(--border); }
+        .tl-sub-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin-bottom: 0.75rem; }
+        .tl-sub-table th { padding: 0.35rem 0.5rem; text-align: left; font-size: 0.67rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 400; border-bottom: 1px solid var(--border); }
+        .tl-sub-table td { padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--border); color: var(--text2); }
+        .tl-sub-table tr:last-child td { border-bottom: none; }
+        .tl-sub-table tr.best-row td { color: var(--accent); font-weight: 500; }
+        .time-mono { font-family: monospace; font-size: 0.92rem; }
+        .hide-link { font-size: 0.77rem; color: var(--muted); background: none; border: none; cursor: pointer; margin-top: 0.5rem; padding: 0; display: block; }
+        .hide-link:hover { color: var(--accent); }
+
+        /* Cuts table */
+        .cuts-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        .cuts-th { padding: 0.5rem 0.75rem; text-align: left; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 400; border-bottom: 2px solid var(--border); white-space: nowrap; }
+        .cuts-row { border-bottom: 1px solid var(--border); transition: background 0.12s; cursor: pointer; }
+        .cuts-row:last-child { border-bottom: none; }
+        .cuts-row:hover { background: var(--accent-light); }
+        .cuts-table td { padding: 0.75rem 0.75rem; vertical-align: middle; }
+        .cuts-event-cell { white-space: nowrap; min-width: 120px; }
+        .cuts-event-label { font-weight: 500; color: var(--text); margin-right: 0.4rem; }
+        .cuts-time-cell { font-family: monospace; font-size: 1rem; font-weight: 600; color: var(--accent); white-space: nowrap; }
+        .cuts-made-cell { white-space: nowrap; vertical-align: middle; }
+        .cuts-badge { display: inline-block; padding: 0.2rem 0.55rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; border-left: 3px solid; line-height: 1.4; }
+        .cuts-badge small { display: block; font-weight: 400; font-size: 0.7rem; opacity: 0.8; }
+        .cuts-badge-made { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+        .cuts-badge-none { background: var(--surface2); border-color: var(--border); color: var(--muted); }
+        .cuts-next-cell { width: 99%; }
+        .cuts-gap-cell { text-align: right; white-space: nowrap; }
+        .cuts-gap { color: var(--red); font-weight: 600; font-size: 0.9rem; font-family: monospace; }
+
+        /* Bar */
+        .cuts-bar-wrap { display: flex; align-items: center; gap: 0.5rem; }
+        .cuts-bar-label-left { font-size: 0.72rem; font-weight: 600; color: var(--green); white-space: nowrap; min-width: 2.5rem; text-align: right; }
+        .cuts-bar-label-right { font-size: 0.72rem; font-weight: 600; color: var(--muted); white-space: nowrap; min-width: 2.5rem; line-height: 1.3; }
+        .cuts-bar-label-right small { display: block; font-weight: 400; }
+        .cuts-bar-track { flex: 1; height: 22px; background: var(--surface2); border: 1px solid var(--border); overflow: hidden; min-width: 80px; }
+        .cuts-bar-fill { height: 100%; background: var(--accent-light); border-right: 2px solid var(--accent); transition: width 0.8s ease; display: flex; align-items: center; justify-content: flex-end; min-width: 2.5rem; }
+        .cuts-bar-label { font-size: 0.7rem; font-weight: 700; color: var(--text); padding-right: 0.35rem; white-space: nowrap; }
+
+        /* Detail expand row */
+        .cuts-detail-row { background: var(--surface2); }
+        .cuts-detail-row td { padding: 0; }
+        .cuts-detail-inner { padding: 0.75rem 1.5rem; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        .cut-detail { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.6rem; font-size: 0.8rem; border: 1px solid var(--border); background: var(--surface); }
+        .cut-detail-made { border-color: rgba(10,110,73,0.3); background: var(--green-bg); }
+        .cut-detail-miss { border-color: var(--border); }
+
+        /* Tabs */
+        .tabs-bar { display: flex; border-bottom: 1px solid var(--border); }
+        .tab-btn { padding: 1rem 1.5rem; font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; background: none; border: none; border-bottom: 2px solid transparent; margin-bottom: -1px; color: var(--muted); cursor: pointer; transition: color 0.15s, border-color 0.15s; }
+        .tab-btn:hover { color: var(--text); }
+        .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+        .tab-panel.hidden { display: none; }
+
+        /* Time Travel */
+        .timetravel-wrap { display: flex; align-items: center; gap: 0.5rem; }
+        .timetravel-label { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+        .timetravel-select { border-color: rgba(26,127,168,0.4); color: var(--accent); font-size: 0.82rem; padding: 0.35rem 0.7rem; }
+        .timetravel-active .card-title::after { content: ' ⏪'; font-size: 0.7em; color: var(--accent); }
+        .timetravel-banner { background: var(--accent-light); border: 1px solid rgba(26,127,168,0.3); padding: 0.4rem 0.9rem; font-size: 0.8rem; color: var(--accent); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+
+        /* Strengths tab */
+        .event-toggle {
+            padding: 0.3rem 0.75rem; font-size: 0.78rem; border: 1px solid var(--border);
+            background: var(--surface2); color: var(--muted); cursor: pointer;
+            font-family: 'DM Sans', sans-serif; transition: all 0.15s; white-space: nowrap;
+        }
+        .event-toggle.active {
+            color: #fff; border-color: transparent;
+        }
+        .event-toggle:hover { opacity: 0.85; }
+
+        /* Scores */
+        .scores-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+        .score-card { background: var(--surface); padding: 1.75rem 1.5rem; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.4rem; }
+        .score-card-icon { font-size: 1.75rem; margin-bottom: 0.25rem; }
+        .score-card-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--text); }
+        .score-card-subtitle { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.04em; }
+        .score-card-value { font-family: monospace; font-size: 2rem; font-weight: 700; color: var(--accent); margin: 0.5rem 0 0.1rem; }
+        .score-card-note { font-size: 0.72rem; color: var(--muted); font-style: italic; }
+
+        .hidden { display: none !important; }
+
+        @keyframes fade-up   { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fade-down { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ── Compare Tab ── */
+        .compare-search-input {
+            width: 100%; padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 1px solid var(--border); background: var(--surface2);
+            font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+            color: var(--text); outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .compare-search-input::placeholder { color: var(--muted); }
+        .compare-search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(26,127,168,0.1); }
+        .compare-search-wrap { position: relative; flex: 1; min-width: 220px; }
+        .compare-search-icon { position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 1rem; pointer-events: none; transition: color 0.2s; }
+        .compare-search-wrap:focus-within .compare-search-icon { color: var(--accent); }
+
+        .compare-chip {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.3rem 0.5rem 0.3rem 0.75rem;
+            border: 1px solid; font-size: 0.8rem; font-weight: 400;
+            border-radius: 2px;
+        }
+        .compare-chip button {
+            background: none; border: none; cursor: pointer; font-size: 1rem;
+            line-height: 1; padding: 0 0.1rem; opacity: 0.5; transition: opacity 0.15s;
+            color: inherit;
+        }
+        .compare-chip button:hover { opacity: 1; }
+
+        .compare-section {
+            border-top: 1px solid var(--border); padding-top: 1.5rem; margin-top: 1.5rem;
+        }
+        .compare-section:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+        .compare-section-label {
+            font-family: 'Playfair Display', serif; font-size: 0.8rem; font-weight: 700;
+            color: var(--text2); text-transform: uppercase; letter-spacing: 0.1em;
+            margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.6rem;
+        }
+        .compare-section-label::before {
+            content: ''; display: block; width: 3px; height: 1em;
+            background: linear-gradient(to bottom, var(--accent), var(--accent2));
+        }
+
+        .compare-age-note {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            font-size: 0.75rem; color: var(--muted);
+            background: var(--surface2); border: 1px solid var(--border);
+            padding: 0.25rem 0.65rem; margin-left: auto;
+        }
+
+        .compare-best-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .compare-best-table thead tr { border-bottom: 2px solid var(--border); }
+        .compare-best-table th { padding: 0.45rem 0.75rem; text-align: left; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+        .compare-best-table td { padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        .compare-best-table tbody tr:last-child td { border-bottom: none; }
+        .compare-best-table tbody tr:hover { background: var(--accent-light); }
+        .compare-best-win { color: var(--accent) !important; font-weight: 700; }
+
+        .compare-empty-hint {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 0.75rem; padding: 3rem 1rem; text-align: center;
+            border: 1px dashed var(--border); background: var(--surface2);
+        }
+        .compare-empty-hint-icon { font-size: 2rem; opacity: 0.4; }
+        .compare-empty-hint p { color: var(--muted); font-size: 0.88rem; }
+
+        .compare-clear-btn {
+            padding: 0.65rem 1.1rem; border: 1px solid var(--border);
+            background: none; font-family: 'DM Sans', sans-serif; font-size: 0.82rem;
+            color: var(--muted); cursor: pointer; transition: all 0.15s; white-space: nowrap;
+        }
+        .compare-clear-btn:hover { border-color: var(--red); color: var(--red); }
+
+        .compare-toggle-row {
+            display: flex; align-items: center; gap: 0.75rem;
+            padding: 0.75rem 1rem; background: var(--surface2);
+            border: 1px solid var(--border); margin-bottom: 1.5rem;
+        }
+        .toggle-track {
+            position: relative; display: inline-block; width: 36px; height: 20px; flex-shrink: 0;
+        }
+        .toggle-track input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider {
+            position: absolute; cursor: pointer; inset: 0;
+            background: var(--border-strong); transition: .2s;
+        }
+        .toggle-slider::after {
+            content: ''; position: absolute; height: 14px; width: 14px;
+            left: 3px; bottom: 3px; background: white; transition: .2s;
+        }
+        .toggle-track input:checked + .toggle-slider { background: var(--accent); }
+        .toggle-track input:checked + .toggle-slider::after { transform: translateX(16px); }
+
+        .compare-event-toggles { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.25rem; }
+
+        @media (max-width: 640px) {
+            .controls-row { flex-direction: column; align-items: flex-start; }
+            .cuts-table td { padding: 0.6rem 0.4rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <nav>
+        <a href="home.html" class="nav-logo">SwimTracker</a>
+        <div style="display:flex;align-items:center;gap:2rem;">
+            <a href="standards.html" class="nav-back">Standards</a>
+            <a href="home.html" class="nav-back">← Home</a>
+        </div>
+    </nav>
+
+    <h1 class="page-title">Swimmer <em>Profiles.</em></h1>
+
+    <div class="cards-stack">
+        <!-- Search -->
+        <div class="card">
+            <div class="card-title">Find a Swimmer</div>
+            <div class="search-wrap">
+                <input type="text" id="swimmerSearch" placeholder="Search by name or team…" autocomplete="off" />
+                <span class="search-icon">⌕</span>
+            </div>
+            <div id="selectedSwimmer" class="hidden">
+                <div class="selected-badge">👤 <span id="selectedSwimmerName"></span></div>
+            </div>
+        </div>
+
+        <!-- Profile -->
+        <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem;">
+                <div class="card-title" style="margin-bottom:0">Profile</div>
+                <div class="timetravel-wrap" id="timetravel-wrap" style="display:none">
+                    <span class="timetravel-label">⏪ View as of</span>
+                    <select id="timetravel-select" class="styled-select timetravel-select">
+                        <option value="">Now (all time)</option>
+                    </select>
+                </div>
+            </div>
+            <div id="swimmer-info"><p class="empty-state">Select a swimmer to view their profile.</p></div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="card" style="padding:0;">
+            <div class="tabs-bar">
+                <button class="tab-btn active" onclick="switchTab('times', event)">Best Times</button>
+                <button class="tab-btn" onclick="switchTab('standards', event)">Standards &amp; Qualifying Times</button>
+                <button class="tab-btn" onclick="switchTab('scores', event)">Scores</button>
+                <button class="tab-btn" onclick="switchTab('strengths', event)">Strengths</button>
+                <button class="tab-btn" onclick="switchTab('progress', event)">Progress</button>
+                <button class="tab-btn" onclick="switchTab('compare', event)">Compare</button>
+            </div>
+
+            <!-- Best Times Tab -->
+            <div id="tab-times" class="tab-panel" style="padding:1.75rem 2rem">
+                <div id="times-container"><p class="empty-state">Select a swimmer to view their best times.</p></div>
+            </div>
+
+            <!-- Standards Tab -->
+            <div id="tab-standards" class="tab-panel hidden" style="padding:1.75rem 2rem">
+                <div class="controls-row" style="margin-bottom:1.25rem">
+                    <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+                        <div class="age-controls">
+                            <span class="age-label">Age:</span>
+                            <button id="age-minus" class="age-btn">−</button>
+                            <span id="current-age" class="age-display">--</span>
+                            <button id="age-plus" class="age-btn">+</button>
+                            <button id="reset-age-btn" class="reset-btn">Reset</button>
+                        </div>
+                        <select id="standards-select" class="styled-select">
+                            <option value="Motivational">Motivational (AAAA–B)</option>
+                            <option value="AGC">AGC Standards</option>
+                            <option value="Far Western">Far Western</option>
+                            <option value="Senior">Senior Standards</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="cuts-container"><p class="empty-state">Select a swimmer to view standards analysis.</p></div>
+            </div>
+
+            <!-- Scores Tab -->
+            <div id="tab-scores" class="tab-panel hidden" style="padding:1.75rem 2rem">
+                <div class="scores-grid">
+
+                    <div class="score-card">
+                        <div class="score-card-icon">🏅</div>
+                        <div class="score-card-title">NAG Ranking</div>
+                        <div class="score-card-subtitle">National Age Group</div>
+                        <div class="score-card-value">—</div>
+                        <div class="score-card-note">Coming soon</div>
+                    </div>
+
+                    <div class="score-card">
+                        <div class="score-card-icon">🌍</div>
+                        <div class="score-card-title">FINA Points</div>
+                        <div class="score-card-subtitle">World Aquatics scoring</div>
+                        <div class="score-card-value" id="fina-best">—</div>
+                        <div class="score-card-note" id="fina-best-event">Select a swimmer</div>
+                    </div>
+
+                    <div class="score-card">
+                        <div class="score-card-icon">📊</div>
+                        <div class="score-card-title">IMR Score</div>
+                        <div class="score-card-subtitle">Individual Meet Ranking</div>
+                        <div class="score-card-value">—</div>
+                        <div class="score-card-note">Coming soon</div>
+                    </div>
+
+                    <div class="score-card">
+                        <div class="score-card-icon">⚡</div>
+                        <div class="score-card-title">IMX Score</div>
+                        <div class="score-card-subtitle">Individual Medley Xtreme</div>
+                        <div class="score-card-value">—</div>
+                        <div class="score-card-note">Coming soon</div>
+                    </div>
+
+                    <div class="score-card">
+                        <div class="score-card-icon">💪</div>
+                        <div class="score-card-title">Power Points</div>
+                        <div class="score-card-subtitle">USA Swimming metric</div>
+                        <div class="score-card-value">—</div>
+                        <div class="score-card-note">Coming soon</div>
+                    </div>
+
+                </div><!-- end scores-grid -->
+
+                <!-- FINA detail table -->
+                <div id="fina-detail" class="hidden" style="margin-top:1.5rem;border-top:1px solid var(--border);padding-top:1.25rem;">
+                    <div class="card-title" style="margin-bottom:0.75rem">FINA Points — All Events</div>
+                    <table class="times-list-table">
+                        <thead><tr><th>Event</th><th>Course</th><th>Time</th><th style="text-align:right">FINA Points</th></tr></thead>
+                        <tbody id="fina-table-body"></tbody>
+                    </table>
+                </div>
+
+            </div><!-- end tab-scores -->
+
+            <!-- Strengths Tab -->
+            <div id="tab-strengths" class="tab-panel hidden" style="padding:1.75rem 2rem">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.25rem;">
+                    <div style="font-size:0.82rem;color:var(--muted)">All times converted to FINA points — same scale across every event</div>
+                    <div style="display:flex;align-items:center;gap:0.6rem;">
+                        <span style="font-size:0.78rem;color:var(--muted)">Course:</span>
+                        <select id="strengths-course" class="styled-select" onchange="if(currentSwimmer) loadStrengthsData(currentSwimmer)">
+                            <option value="ALL">All Courses</option>
+                            <option value="SCY">SCY only</option>
+                            <option value="LCM">LCM only</option>
+                            <option value="SCM">SCM only</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Pentagon + Progression side by side -->
+                <div style="display:flex;gap:2rem;flex-wrap:wrap;margin-bottom:2rem;align-items:flex-start;">
+
+                    <!-- Pentagon -->
+                    <div style="flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:0.5rem;">
+                        <div style="font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);">Stroke Profile</div>
+                        <svg id="pentagon-svg" viewBox="0 0 280 280" width="260" height="260">
+                            <g id="penta-grid"></g>
+                            <g id="penta-axes"></g>
+                            <polygon id="penta-shape" points="" fill="rgba(26,127,168,0.12)" stroke="#1a7fa8" stroke-width="2"/>
+                            <g id="penta-labels"></g>
+                            <g id="penta-dots"></g>
+                        </svg>
+                        <div id="pentagon-scores" style="display:grid;grid-template-columns:1fr 1fr;gap:0.25rem 1.25rem;font-size:0.78rem;width:100%;max-width:230px;padding:0 0.25rem;"></div>
+                        <p id="pentagon-empty" class="empty-state" style="display:none">Select a swimmer.</p>
+                    </div>
+
+                    <!-- Progression chart -->
+                    <div style="flex:1;min-width:280px;">
+                        <div style="font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:0.75rem;">Event Progression</div>
+                        <div id="strengths-toggles" style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:1rem;">
+                            <p class="empty-state">Select a swimmer to see their progression.</p>
+                        </div>
+                        <div style="position:relative;min-height:280px;">
+                            <canvas id="strengths-canvas"></canvas>
+                            <p id="strengths-empty" class="empty-state" style="display:none;padding:2rem 0">No events selected or no data available.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Sprint vs Distance bar -->
+                <div style="border-top:1px solid var(--border);padding-top:1.5rem;">
+                    <div style="font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem;">Sprint vs Distance</div>
+                    <div id="sprint-distance-wrap">
+                        <p class="empty-state">Select a swimmer.</p>
+                    </div>
+                </div>
+
+            </div><!-- end tab-strengths -->
+
+            <!-- Progress Tab -->
+            <div id="tab-progress" class="tab-panel hidden" style="padding:1.75rem 2rem">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+                    <div style="font-size:0.82rem;color:var(--muted)">Weighted FINA score per year — top 4 events (40% / 40% / 15% / 5%) as of Dec 31 each year</div>
+                </div>
+                <div style="position:relative;min-height:360px;">
+                    <canvas id="progress-canvas"></canvas>
+                    <p id="progress-empty" class="empty-state" style="display:none;padding:3rem 0">Select a swimmer to see their progress.</p>
+                </div>
+                <!-- Year breakdown table -->
+                <div id="progress-table-wrap" class="hidden" style="margin-top:1.75rem;border-top:1px solid var(--border);padding-top:1.25rem;">
+                    <div class="card-title" style="margin-bottom:0.75rem">Year by Year</div>
+                    <table class="times-list-table">
+                        <thead><tr><th>Year</th><th style="text-align:right">FINA Score</th><th>Top Events</th></tr></thead>
+                        <tbody id="progress-table-body"></tbody>
+                    </table>
+                </div>
+            </div><!-- end tab-progress -->
+
+            <!-- Compare Tab -->
+            <div id="tab-compare" class="tab-panel hidden" style="padding:1.75rem 2rem">
+
+                <!-- Swimmer selector -->
+                <div style="margin-bottom:1.25rem;">
+                    <div class="card-title" style="margin-bottom:1rem;">Add Swimmers to Compare</div>
+                    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:flex-start;">
+                        <div class="compare-search-wrap">
+                            <span class="compare-search-icon">⌕</span>
+                            <input id="compare-search" class="compare-search-input" type="text" placeholder="Search by name or team…" autocomplete="off"/>
+                            <div id="compare-results" class="hidden" style="position:absolute;top:100%;left:0;right:0;background:var(--surface);border:1px solid var(--border-strong);border-top:none;z-index:200;max-height:240px;overflow-y:auto;box-shadow:0 8px 24px rgba(15,31,46,0.12);"></div>
+                        </div>
+                        <button onclick="clearCompare()" class="compare-clear-btn">Clear All</button>
+                    </div>
+                    <div id="compare-chips" style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.85rem;min-height:0;"></div>
+                </div>
+
+                <!-- Same age toggle -->
+                <div class="compare-toggle-row">
+                    <label class="toggle-track">
+                        <input type="checkbox" id="same-age-toggle" onchange="renderCompare()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span style="font-size:0.88rem;color:var(--text2);font-weight:400;">Compare by Age</span>
+                    <span style="font-size:0.78rem;color:var(--muted);">— shifts each swimmer's curve by their age gap, so you compare them at equivalent stages</span>
+                </div>
+
+                <div id="compare-content">
+                    <div class="compare-empty-hint">
+                        <div class="compare-empty-hint-icon">👥</div>
+                        <p>Search for swimmers above and add up to 4 to compare their progression, best times, and FINA scores.</p>
+                    </div>
+                </div>
+            </div><!-- end tab-compare -->
+        </div>
+    </div>
+</div>
+<div id="swimmerResults" class="hidden"></div>
+
+<script>
+    let allSwimmers = [], currentSwimmer = null, adjustedAge = null, progressionCharts = {}, asOfDate = null;
+
+    function formatName(n) { if (n.includes(',')) { const [l,f]=n.split(',').map(s=>s.trim()); return `${f} ${l}`; } return n; }
+    function updateAgeDisplay() { document.getElementById('current-age').textContent = !currentSwimmer?'--':(adjustedAge!==null?adjustedAge:(currentSwimmer.age_at_last_meet??'—')); }
+    function formatTime(s) { const m=Math.floor(s/60),r=(s%60).toFixed(2); return m>0?`${m}:${r.padStart(5,'0')}`:r; }
+    function getSuffix(n) { return n===1?'st':n===2?'nd':n===3?'rd':'th'; }
+    function getCourseClass(c) { return c==='SCY'?'course-scy':c==='LCM'?'course-lcm':'course-scm'; }
+
+    async function loadSwimmers() {
+        try {
+            allSwimmers = await (await fetch('http://localhost:8000/swimmers')).json();
+            setupSearch();
+            const id = new URLSearchParams(window.location.search).get('swimmer');
+            if (id) loadSwimmerData(parseInt(id));
+        } catch(e) { console.error(e); }
+    }
+
+    function setupSearch() {
+        const input = document.getElementById('swimmerSearch');
+        const results = document.getElementById('swimmerResults');
+        function pos() { const r=input.getBoundingClientRect(); results.style.top=(r.bottom+4)+'px'; results.style.left=r.left+'px'; results.style.width=r.width+'px'; }
+        input.addEventListener('input', e => {
+            const q=e.target.value.toLowerCase().trim();
+            if (!q) { results.classList.add('hidden'); return; }
+            const f=allSwimmers.filter(s=>s.name.toLowerCase().includes(q)||(s.team?.name.toLowerCase().includes(q))).slice(0,8);
+            results.innerHTML = !f.length
+                ? '<div class="result-item"><span class="result-name" style="color:var(--muted)">No swimmers found</span></div>'
+                : f.map(s=>`<div class="result-item" onclick="selectSwimmer(${s.id},'${formatName(s.name).replace(/'/g,"\\'")}','${(s.team?.name||'No Team').replace(/'/g,"\\'")}')"><div><div class="result-name">${formatName(s.name)}</div><div class="result-team">${s.team?.name||'No Team'}</div></div><span class="result-arrow">→</span></div>`).join('');
+            pos(); results.classList.remove('hidden');
+        });
+        document.addEventListener('click', e => { if (!input.contains(e.target)&&!results.contains(e.target)) results.classList.add('hidden'); });
+    }
+
+    function selectSwimmer(id, name, team) {
+        document.getElementById('swimmerResults').classList.add('hidden');
+        document.getElementById('swimmerSearch').value = '';
+        document.getElementById('selectedSwimmerName').textContent = `${name} — ${team}`;
+        document.getElementById('selectedSwimmer').classList.remove('hidden');
+        currentSwimmer = allSwimmers.find(s=>s.id===id);
+        asOfDate = null;
+        document.getElementById('timetravel-select').value = '';
+        const existing = document.getElementById('timetravel-banner');
+        if (existing) existing.remove();
+        adjustedAge = null; updateAgeDisplay(); loadSwimmerData(id);
+    }
+
+    async function loadSwimmerData(id) {
+        if (!id) return;
+        try {
+            const swimmer = await (await fetch(`http://localhost:8000/swimmers/${id}?` + (asOfDate ? `as_of=${asOfDate}` : ''))).json();
+            currentSwimmer = swimmer; adjustedAge = null; updateAgeDisplay();
+            Object.values(progressionCharts).forEach(c=>c.destroy()); progressionCharts = {};
+
+            const teamsDisplay = swimmer.all_teams && swimmer.all_teams.length > 1
+                ? swimmer.all_teams.join(' → ')
+                : (swimmer.team?.name || 'No Team');
+
+            document.getElementById('swimmer-info').innerHTML = `<div class="info-grid">
+                <div><div class="info-label">Name</div><div class="info-value">${formatName(swimmer.name)}</div></div>
+                <div style="${swimmer.all_teams && swimmer.all_teams.length > 1 ? 'grid-column:span 2' : ''}">
+                    <div class="info-label">${swimmer.all_teams && swimmer.all_teams.length > 1 ? 'Clubs' : 'Team'}</div>
+                    <div class="info-value" style="font-size:${swimmer.all_teams && swimmer.all_teams.length > 1 ? '0.85rem' : '0.98rem'}">${teamsDisplay}</div>
+                </div>
+                <div><div class="info-label">Age at Last Meet</div><div class="info-value">${swimmer.age_at_last_meet??'—'}</div></div>
+                <div><div class="info-label">Times Logged</div><div class="info-value">${swimmer.times.length}</div></div>
+                <div><div class="info-label">Gender</div><div class="info-value">${swimmer.gender||'—'}</div></div>
+            </div>`;
+
+            loadCutsAnalysis();
+            loadFinaPoints(id);
+            loadStrengthsData(swimmer);
+            loadProgressChart(swimmer);
+
+            // Build time travel selector based on earliest meet
+            if (swimmer.times.length) {
+                const dates = swimmer.times.map(t => new Date(t.meet_date).getFullYear());
+                const earliest = Math.min(...dates);
+                buildTimeTravelSelector(earliest);
+                // Reset selector to current value
+                document.getElementById('timetravel-select').value = asOfDate || '';
+            }
+
+            const groups = {};
+            swimmer.times.forEach(t => {
+                const key = t.event.name+'-'+t.event.course;
+                if (!groups[key]) groups[key]={eventName:t.event.distance+' '+t.event.stroke,eventNameShort:t.event.name,course:t.event.course,times:[]};
+                groups[key].times.push(t);
+            });
+            Object.keys(groups).forEach(k => { groups[k].times.sort((a,b)=>a.time_seconds-b.time_seconds); groups[k].bestTime=groups[k].times[0]; });
+
+            let html = '<table class="times-list-table"><thead><tr><th>Event</th><th>Time</th><th>Date</th><th>Age</th><th></th></tr></thead><tbody>';
+            Object.keys(groups).forEach(key => {
+                const g=groups[key], best=g.bestTime;
+                const courseClass=getCourseClass(g.course);
+                html += `<tr class="main-row" id="main-${key}">
+                    <td>${g.eventName} <span class="event-course ${courseClass}">${g.course}</span></td>
+                    <td class="tl-time">${best.formatted_time}</td>
+                    <td class="tl-date">${best.meet_date}</td>
+                    <td style="color:var(--muted);font-size:0.83rem">${best.age_at_meet}</td>
+                    <td style="text-align:right;white-space:nowrap">
+                        <button class="tl-btn tl-btn-prog" id="chart-btn-${key}" onclick="toggleProgression('${key}','${g.eventNameShort}','${g.course}')">Progression</button>
+                        ${g.times.length>1?`<button class="tl-btn tl-btn-times" id="btn-${key}" onclick="toggleEventTimes('${key}')">All Times (${g.times.length})</button>`:''}
+                    </td>
+                </tr>
+                <tr class="expand-row hidden" id="expand-${key}">
+                    <td colspan="5"><div class="expand-inner">
+                        <div id="chart-${key}" class="hidden"><canvas id="canvas-${key}"></canvas><button class="hide-link" onclick="toggleProgression('${key}','${g.eventNameShort}','${g.course}')">Hide chart ▲</button></div>
+                        ${g.times.length>1?`<div id="times-${key}" class="hidden">
+                            <table class="tl-sub-table"><thead><tr><th>Time</th><th>Date</th><th>Age</th><th>Place</th></tr></thead><tbody>
+                            ${g.times.map((t,i)=>`<tr class="${i===0?'best-row':''}"><td class="time-mono">${t.formatted_time}</td><td>${t.meet_date}</td><td>${t.age_at_meet}</td><td>${t.placement?t.placement+getSuffix(t.placement):'N/A'}</td></tr>`).join('')}
+                            </tbody></table>
+                        </div>`:''}
+                    </div></td>
+                </tr>`;
+            });
+            html += '</tbody></table>';
+            document.getElementById('times-container').innerHTML = html || '<p class="empty-state">No times recorded yet.</p>';
+        } catch(e) { console.error(e); document.getElementById('swimmer-info').innerHTML='<p class="empty-state" style="color:var(--red)">Error loading data.</p>'; }
+    }
+
+    async function loadCutsAnalysis() {
+        if (!currentSwimmer) return;
+        try {
+            const type = document.getElementById('standards-select').value||'Motivational';
+            let url = `http://localhost:8000/cuts/${currentSwimmer.id}?standards_type=${type}`;
+            if (adjustedAge!==null) url+=`&age_override=${adjustedAge}`;
+            if (asOfDate) url+=`&as_of=${asOfDate}`;
+            const data = await (await fetch(url)).json();
+
+            let html = `<table class="cuts-table">
+                <thead><tr>
+                    <th class="cuts-th">Event</th>
+                    <th class="cuts-th">Your Time</th>
+                    <th class="cuts-th">Best Made</th>
+                    <th class="cuts-th" style="width:99%">Progress to Next</th>
+                    <th class="cuts-th">Gap</th>
+                    <th class="cuts-th"></th>
+                </tr></thead>
+                <tbody>`;
+
+            data.cuts_analysis.forEach((ev, idx) => {
+                if (!ev.cuts.length) return;
+                const real = ev.cuts.filter(c => !c.is_tba);
+                const made  = real.filter(c =>  c.faster);
+                const unmet = real.filter(c => !c.faster);
+                // Best made = hardest achieved (first in sorted list)
+                const bestMade   = made.length  ? made[0]                  : null;
+                // Next target = easiest unmet (last in sorted list = closest to hit)
+                const nextTarget = unmet.length ? unmet[unmet.length - 1]  : null;
+
+                // Bar: from nextTarget standard time (slow end = 0%) to bestMade standard time (fast end = 100%)
+                let barPct = 0;
+                if (bestMade && !nextTarget) {
+                    barPct = 100;
+                } else if (nextTarget && bestMade) {
+                    const swimmerTime = nextTarget.standard_time_seconds + nextTarget.difference_seconds;
+                    const slowEnd = nextTarget.standard_time_seconds;
+                    const fastEnd = bestMade.standard_time_seconds;
+                    barPct = Math.max(0, Math.min(99, ((slowEnd - swimmerTime) / (slowEnd - fastEnd)) * 100));
+                } else if (nextTarget) {
+                    pctLabel = `-${Math.abs(nextTarget.difference_percent).toFixed(1)}%`;
+                }
+
+                const courseClass = getCourseClass(ev.course);
+
+                // All cuts detail rows (hidden by default)
+                const allCutsHtml = real.map(c => `
+                    <span class="cut-detail ${c.faster ? 'cut-detail-made' : 'cut-detail-miss'}">
+                        <strong>${c.standard}</strong> ${c.standard_time}
+                        ${c.faster ? `<span style="color:var(--green)">✓ −${Math.abs(c.difference_seconds)}s</span>`
+                                   : `<span style="color:var(--red)">+${c.difference_seconds}s</span>`}
+                    </span>`).join('');
+
+                html += `
+                <tr class="cuts-row" onclick="toggleCutsDetail(${idx})">
+                    <td class="cuts-event-cell">
+                        <span class="cuts-event-label">${ev.event}</span>
+                        <span class="event-course ${courseClass}">${ev.course}</span>
+                    </td>
+                    <td class="cuts-time-cell">${ev.swimmer_time}</td>
+                    <td class="cuts-made-cell">${bestMade
+                        ? `<span class="cuts-badge cuts-badge-made">${bestMade.standard}<br><small>${bestMade.standard_time}</small></span>`
+                        : `<span class="cuts-badge cuts-badge-none">—</span>`
+                    }</td>
+                    <td class="cuts-next-cell">
+                        ${nextTarget ? `
+                        <div class="cuts-bar-wrap">
+                            <span class="cuts-bar-label-left">${bestMade ? bestMade.standard : '—'}</span>
+                            <div class="cuts-bar-track">
+                            <div class="cuts-bar-fill" style="width:${barPct.toFixed(1)}%"></div>
+                            </div>
+                            <span class="cuts-bar-label-right">${nextTarget.standard}<br><small>${nextTarget.standard_time}</small></span>
+                        </div>` : `<span style="color:var(--green);font-size:0.82rem;font-weight:500">✓ All cuts made</span>`}
+                    </td>
+                    <td class="cuts-gap-cell">${nextTarget ? `<span class="cuts-gap">+${nextTarget.difference_seconds}s</span>` : ''}</td>
+                    <td style="white-space:nowrap">
+                        <button class="tl-btn tl-btn-times" onclick="event.stopPropagation();toggleCutsDetail(${idx})">
+                            <span id="cuts-detail-btn-${idx}">All ▼</span>
+                        </button>
+                    </td>
+                </tr>
+                <tr class="cuts-detail-row hidden" id="cuts-detail-${idx}">
+                    <td colspan="6">
+                        <div class="cuts-detail-inner">${allCutsHtml}</div>
+                    </td>
+                </tr>`;
+            });
+
+            html += '</tbody></table>';
+            document.getElementById('cuts-container').innerHTML = data.cuts_analysis.length ? html : '<p class="empty-state">No data.</p>';
+        } catch(e) { document.getElementById('cuts-container').innerHTML='<p class="empty-state" style="color:var(--red)">Error.</p>'; }
+    }
+
+    function toggleCutsDetail(idx) {
+        const row = document.getElementById('cuts-detail-'+idx);
+        const btn = document.getElementById('cuts-detail-btn-'+idx);
+        const hidden = row.classList.toggle('hidden');
+        btn.textContent = hidden ? 'All ▼' : 'Hide ▲';
+    }
+
+    async function toggleProgression(key, eventName, course) {
+        const chartDiv=document.getElementById('chart-'+key);
+        const expandRow=document.getElementById('expand-'+key);
+        const timesDiv=document.getElementById('times-'+key);
+        const btn=document.getElementById('chart-btn-'+key);
+        const chartHidden=chartDiv.classList.toggle('hidden');
+        const timesVisible=timesDiv&&!timesDiv.classList.contains('hidden');
+        expandRow.classList.toggle('hidden', chartHidden&&!timesVisible);
+        btn.textContent=chartHidden?'Progression':'Hide Chart';
+        if (!chartHidden&&!progressionCharts[key]) await loadProgressionChart(key,eventName,course);
+    }
+
+    function toggleEventTimes(key) {
+        const timesDiv=document.getElementById('times-'+key);
+        const expandRow=document.getElementById('expand-'+key);
+        const chartDiv=document.getElementById('chart-'+key);
+        const btn=document.getElementById('btn-'+key);
+        const timesHidden=timesDiv.classList.toggle('hidden');
+        const chartVisible=chartDiv&&!chartDiv.classList.contains('hidden');
+        expandRow.classList.toggle('hidden', timesHidden&&!chartVisible);
+        const count=btn.textContent.match(/\d+/)?.[0]||'';
+        btn.textContent=timesHidden?`All Times (${count})`:'Hide Times';
+    }
+
+    async function loadProgressionChart(key, eventName, course) {
+        try {
+            const data=await (await fetch(`http://localhost:8000/progression/${currentSwimmer.id}?event_name=${encodeURIComponent(eventName)}&course=${course}${asOfDate?'&as_of='+asOfDate:''}`)).json();
+            let times=data.progression[`${eventName} (${course})`];
+            if (!times?.length){document.getElementById('chart-'+key).innerHTML='<p class="empty-state">No progression data.</p>';return;}
+            times.sort((a,b)=>new Date(a.date)-new Date(b.date));
+            const filtered=[];
+            for(let i=0;i<times.length;){let best=times[i],j=i+1;while(j<times.length&&(new Date(times[j].date)-new Date(times[i].date))/86400000<=2){if(times[j].time_seconds<best.time_seconds)best=times[j];j++;}filtered.push(best);i=j;}
+            const improving=filtered[filtered.length-1].time_seconds<filtered[0].time_seconds;
+            const color=improving?'#0a6e49':'#1a7fa8', colorBg=improving?'rgba(10,110,73,0.07)':'rgba(26,127,168,0.07)';
+            progressionCharts[key]=new Chart(document.getElementById('canvas-'+key).getContext('2d'),{
+                type:'line',
+                data:{labels:filtered.map(t=>new Date(t.date)),datasets:[{data:filtered.map(t=>t.time_seconds),borderColor:color,backgroundColor:colorBg,borderWidth:2,fill:true,tension:0.2,pointRadius:4,pointHoverRadius:7,pointBackgroundColor:color}]},
+                options:{responsive:true,maintainAspectRatio:true,aspectRatio:2.2,plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(255,255,255,0.97)',borderColor:'#c8dce9',borderWidth:1,titleColor:'#0f1f2e',bodyColor:'#6b8fa8',titleFont:{size:18,weight:'700',family:'monospace'},callbacks:{title:ctx=>`${filtered[ctx[0].dataIndex].formatted_time}`,label:ctx=>`${new Date(filtered[ctx.dataIndex].date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`}}},scales:{y:{reverse:true,grid:{color:'rgba(0,0,0,0.05)'},ticks:{color:'#6b8fa8',callback:v=>formatTime(v)}},x:{type:'time',time:{unit:'year',displayFormats:{year:'yyyy'},tooltipFormat:'MMM d, yyyy'},grid:{color:'rgba(0,0,0,0.05)'},ticks:{color:'#6b8fa8'}}}}
+            });
+        } catch(e){document.getElementById('chart-'+key).innerHTML='<p class="empty-state" style="color:var(--red)">Error.</p>';}
+    }
+
+    async function loadFinaPoints(id) {
+        document.getElementById('fina-best').textContent = '…';
+        document.getElementById('fina-best-event').textContent = '';
+        document.getElementById('fina-detail').classList.add('hidden');
+        try {
+            const data = await (await fetch(`http://localhost:8000/fina-points/${id}` + (asOfDate ? `?as_of=${asOfDate}` : ''))).json();
+            if (!data.results.length) {
+                document.getElementById('fina-best').textContent = '—';
+                document.getElementById('fina-best-event').textContent = 'No scoreable events';
+                return;
+            }
+
+            document.getElementById('fina-best').textContent = data.fina_score ?? data.results[0].fina_points;
+            document.getElementById('fina-best-event').textContent = `Weighted avg of top ${Math.min(data.results.length, 4)} events`;
+
+            const weights = ['40%', '40%', '15%', '5%'];
+            const tbody = document.getElementById('fina-table-body');
+            tbody.innerHTML = data.results.map((r, i) => `
+                <tr class="main-row" ${i < 4 ? '' : 'style="opacity:0.5"'}>
+                    <td>
+                        ${r.event}
+                        ${i < 4 ? `<span style="font-size:0.7rem;color:var(--muted);margin-left:0.35rem">${weights[i]}</span>` : ''}
+                    </td>
+                    <td><span class="event-course ${getCourseClass(r.course)}">${r.course}</span></td>
+                    <td class="tl-time" style="font-size:0.9rem">${r.time}</td>
+                    <td style="text-align:right;font-family:monospace;font-weight:${i<4?'700':'400'};font-size:${i<4?'1rem':'0.88rem'};color:${i<4?'var(--text)':'var(--muted)'}">
+                        ${r.fina_points}
+                    </td>
+                </tr>`).join('');
+            document.getElementById('fina-detail').classList.remove('hidden');
+        } catch(e) {
+            document.getElementById('fina-best').textContent = '—';
+            document.getElementById('fina-best-event').textContent = 'Error loading';
+        }
+    }
+
+    function buildTimeTravelSelector(earliestYear) {
+        const sel = document.getElementById('timetravel-select');
+        const currentYear = new Date().getFullYear();
+        // Clear existing options except "Now"
+        while (sel.options.length > 1) sel.remove(1);
+        for (let y = currentYear - 1; y >= earliestYear; y--) {
+            const opt = document.createElement('option');
+            opt.value = `${y}-12-31`;
+            opt.textContent = `End of ${y}`;
+            sel.appendChild(opt);
+        }
+        document.getElementById('timetravel-wrap').style.display = 'flex';
+    }
+
+    document.getElementById('timetravel-select').addEventListener('change', function() {
+        if (!currentSwimmer) return;
+        asOfDate = this.value || null;
+        // Show/hide banner
+        const existing = document.getElementById('timetravel-banner');
+        if (existing) existing.remove();
+        if (asOfDate) {
+            const banner = document.createElement('div');
+            banner.id = 'timetravel-banner';
+            banner.className = 'timetravel-banner';
+            banner.innerHTML = `⏪ Viewing as of <strong>${this.options[this.selectedIndex].text}</strong> — times after this date are hidden`;
+            document.getElementById('swimmer-info').before(banner);
+        }
+        reloadAllData();
+    });
+
+    function asOfParam() {
+        return asOfDate ? `&as_of=${asOfDate}` : '';
+    }
+
+    async function reloadAllData() {
+        if (!currentSwimmer) return;
+        Object.values(progressionCharts).forEach(c => c.destroy());
+        progressionCharts = {};
+        await loadSwimmerData(currentSwimmer.id);
+    }
+
+    // ── STRENGTHS CHART ─────────────────────────────────────────────────────
+    let strengthsChart = null;
+    let strengthsData = {};   // key → { label, color, course, points: [{x, y, meta}] }
+    let activeKeys = new Set();
+
+    // Distinct color palette for events
+    const EVENT_COLORS = [
+        '#1a7fa8','#0e9e82','#e07b39','#7a5ea8','#b03060',
+        '#2e8b57','#8b6914','#4682b4','#cd5c5c','#6b8fa8',
+        '#3cb371','#d2691e','#9370db','#20b2aa','#da70d6',
+        '#ff8c00','#708090','#dc143c','#00ced1','#8fbc8f',
+    ];
+    let colorIdx = 0;
+    const keyColors = {};
+
+    function getEventColor(key) {
+        if (!keyColors[key]) {
+            keyColors[key] = EVENT_COLORS[colorIdx % EVENT_COLORS.length];
+            colorIdx++;
+        }
+        return keyColors[key];
+    }
+
+    function finaPointsForTime(stroke, distance, course, gender, timeSecs) {
+        // Same formula as backend — use hardcoded base times
+        const SCY_TO_LCM = 1.11, SCM_TO_LCM = 1.02;
+        const g = (gender || '').toLowerCase().startsWith('f') ? 'Female' : 'Male';
+        let lcmTime = course === 'SCY' ? timeSecs * SCY_TO_LCM
+                    : course === 'SCM' ? timeSecs * SCM_TO_LCM
+                    : timeSecs;
+        const base = FINA_BASE[`${stroke}|${distance}|${g}`];
+        if (!base) return null;
+        return Math.floor(1000 * Math.pow(base / lcmTime, 3));
+    }
+
+    // Mirror of backend base times (LCM only — all courses converted to LCM)
+    const FINA_BASE = {
+        'Free|50|Male':20.91,'Free|100|Male':46.40,'Free|200|Male':102.00,'Free|400|Male':219.96,'Free|800|Male':452.12,'Free|1500|Male':870.67,
+        'Back|50|Male':23.55,'Back|100|Male':51.60,'Back|200|Male':111.92,
+        'Breast|50|Male':25.95,'Breast|100|Male':56.88,'Breast|200|Male':125.48,
+        'Fly|50|Male':22.27,'Fly|100|Male':49.45,'Fly|200|Male':110.34,
+        'IM|200|Male':112.69,'IM|400|Male':242.50,
+        'Free|50|Female':23.61,'Free|100|Female':51.71,'Free|200|Female':112.23,'Free|400|Female':234.18,'Free|800|Female':484.12,'Free|1500|Female':920.48,
+        'Back|50|Female':26.86,'Back|100|Female':57.13,'Back|200|Female':123.14,
+        'Breast|50|Female':29.16,'Breast|100|Female':64.13,'Breast|200|Female':137.55,
+        'Fly|50|Female':24.43,'Fly|100|Female':54.60,'Fly|200|Female':121.81,
+        'IM|200|Female':125.70,'IM|400|Female':263.65,
+    };
+
+    async function loadStrengthsData(swimmer) {
+        strengthsData = {};
+        colorIdx = 0;
+        activeKeys = new Set();
+
+        const courseFilter = document.getElementById('strengths-course').value;
+
+        // Get all progressions for the swimmer
+        const url = `http://localhost:8000/progression/${swimmer.id}` + (asOfDate ? `?as_of=${asOfDate}` : '');
+        const raw = await (await fetch(url)).json();
+
+        for (const [eventKey, times] of Object.entries(raw.progression)) {
+            // eventKey format: "100 Free (SCY)"
+            const match = eventKey.match(/^(.+?) \((\w+)\)$/);
+            if (!match) continue;
+            const eventLabel = match[1]; // "100 Free"
+            const course = match[2];     // "SCY"
+
+            if (courseFilter !== 'ALL' && course !== courseFilter) continue;
+
+            // Parse stroke and distance from event label
+            const parts = eventLabel.split(' ');
+            const distance = parseInt(parts[0]);
+            const stroke = parts.slice(1).join(' ');
+
+            // Sort times by date
+            const sorted = [...times].sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            // Filter prelims (keep best per 2-day window)
+            const filtered = [];
+            for (let i = 0; i < sorted.length;) {
+                let best = sorted[i], j = i + 1;
+                while (j < sorted.length && (new Date(sorted[j].date) - new Date(sorted[i].date)) / 86400000 <= 2) {
+                    if (sorted[j].time_seconds < best.time_seconds) best = sorted[j];
+                    j++;
+                }
+                filtered.push(best); i = j;
+            }
+
+            // Convert each time to FINA points
+            const points = filtered.map(t => {
+                const pts = finaPointsForTime(stroke, distance, course, swimmer.gender, t.time_seconds);
+                if (pts === null) return null;
+                return { x: new Date(t.date), y: pts, meta: { time: t.formatted_time, meet: t.meet_name, date: t.date, pts } };
+            }).filter(Boolean);
+
+            if (points.length === 0) continue;
+
+            const key = `${eventLabel} (${course})`;
+            strengthsData[key] = { label: key, course, points };
+            // start with none selected
+        }
+
+        buildToggles(swimmer);
+        renderStrengthsChart();
+        drawPentagon(computeStrokeScores(swimmer));
+        drawSprintDistanceBar(swimmer);
+    }
+
+    // ── STROKE PENTAGON ──────────────────────────────────────────────────────
+    const STROKES = ['Free', 'Back', 'Breast', 'Fly', 'IM'];
+    const STROKE_COLORS = {
+        Free:  '#1a7fa8', Back:  '#0e9e82',
+        Breast:'#e07b39', Fly:   '#7a5ea8', IM: '#b03060',
+    };
+
+    function computeStrokeScores(swimmer) {
+        const strokePoints = { Free: [], Back: [], Breast: [], Fly: [], IM: [] };
+        const seen = {};
+        for (const t of swimmer.times) {
+            const key = `${t.event.stroke}|${t.event.distance}`;
+            if (!seen[key] || t.time_seconds < seen[key].time_seconds) seen[key] = t;
+        }
+        for (const t of Object.values(seen)) {
+            const stroke = t.event.stroke;
+            if (!strokePoints[stroke]) continue;
+            const pts = finaPointsForTime(stroke, t.event.distance, t.event.course, swimmer.gender, t.time_seconds);
+            if (pts !== null) strokePoints[stroke].push(pts);
+        }
+        const scores = {};
+        for (const s of STROKES) {
+            const arr = strokePoints[s];
+            scores[s] = arr.length ? Math.round(arr.reduce((a,b)=>a+b,0)/arr.length) : 0;
+        }
+        return scores;
+    }
+
+    function drawPentagon(scores) {
+        const svg = document.getElementById('pentagon-svg');
+        const empty = document.getElementById('pentagon-empty');
+        const scoresDiv = document.getElementById('pentagon-scores');
+        const allZero = STROKES.every(s => scores[s] === 0);
+        if (allZero) { svg.style.display='none'; empty.style.display='block'; scoresDiv.innerHTML=''; return; }
+        svg.style.display='block'; empty.style.display='none';
+
+        const cx=140, cy=145, maxR=100, MAX=1000;
+        const angles = STROKES.map((_,i) => (i*72-90)*Math.PI/180);
+        function vertex(r,i){ return {x: cx+r*Math.cos(angles[i]), y: cy+r*Math.sin(angles[i])}; }
+
+        // Grid rings
+        const grid = document.getElementById('penta-grid'); grid.innerHTML='';
+        [0.25,0.5,0.75,1.0].forEach(pct => {
+            const pts = STROKES.map((_,i)=>{ const v=vertex(maxR*pct,i); return `${v.x},${v.y}`; }).join(' ');
+            const poly = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+            poly.setAttribute('points',pts);
+            poly.setAttribute('fill', pct===1.0 ? 'rgba(26,127,168,0.03)' : 'none');
+            poly.setAttribute('stroke','#c8dce9');
+            poly.setAttribute('stroke-width', pct===1.0?'1.5':'1');
+            poly.setAttribute('stroke-dasharray', pct===1.0?'none':'3,3');
+            grid.appendChild(poly);
+        });
+
+        // Axis lines
+        const axes = document.getElementById('penta-axes'); axes.innerHTML='';
+        STROKES.forEach((_,i)=>{
+            const v=vertex(maxR,i);
+            const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+            line.setAttribute('x1',cx); line.setAttribute('y1',cy);
+            line.setAttribute('x2',v.x); line.setAttribute('y2',v.y);
+            line.setAttribute('stroke','#c8dce9'); line.setAttribute('stroke-width','1');
+            axes.appendChild(line);
+        });
+
+        // Filled shape
+        const shape=document.getElementById('penta-shape');
+        shape.setAttribute('points', STROKES.map((s,i)=>{
+            const r=maxR*Math.min(scores[s],MAX)/MAX;
+            const v=vertex(r,i); return `${v.x},${v.y}`;
+        }).join(' '));
+
+        // Labels — clean, no color, just dark text
+        const labels=document.getElementById('penta-labels'); labels.innerHTML='';
+        STROKES.forEach((s,i)=>{
+            const v=vertex(maxR+22,i);
+            const anchor = v.x<cx-5?'end':v.x>cx+5?'start':'middle';
+
+            const name=document.createElementNS('http://www.w3.org/2000/svg','text');
+            name.setAttribute('x',v.x); name.setAttribute('y',v.y+4);
+            name.setAttribute('text-anchor',anchor); name.setAttribute('font-size','11');
+            name.setAttribute('font-weight','600'); name.setAttribute('font-family','DM Sans,sans-serif');
+            name.setAttribute('fill', scores[s]>0 ? '#2e4a5e' : '#a8c4d8');
+            name.textContent = s;
+            labels.appendChild(name);
+
+            if (scores[s]>0) {
+                const sub=document.createElementNS('http://www.w3.org/2000/svg','text');
+                sub.setAttribute('x',v.x); sub.setAttribute('y',v.y+17);
+                sub.setAttribute('text-anchor',anchor); sub.setAttribute('font-size','9');
+                sub.setAttribute('font-family','DM Sans,sans-serif');
+                sub.setAttribute('fill','#6b8fa8'); sub.textContent=scores[s];
+                labels.appendChild(sub);
+            }
+        });
+
+        // Dots — single accent color
+        const dots=document.getElementById('penta-dots'); dots.innerHTML='';
+        STROKES.forEach((s,i)=>{
+            if (!scores[s]) return;
+            const r=maxR*Math.min(scores[s],MAX)/MAX, v=vertex(r,i);
+            const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+            c.setAttribute('cx',v.x); c.setAttribute('cy',v.y); c.setAttribute('r','4');
+            c.setAttribute('fill','#1a7fa8'); c.setAttribute('stroke','#fff'); c.setAttribute('stroke-width','1.5');
+            dots.appendChild(c);
+        });
+
+        // Score breakdown — clean, no color dots
+        scoresDiv.innerHTML = STROKES.map(s=>`
+            <div style="display:flex;align-items:center;gap:0.4rem;">
+                <span style="color:var(--text2);font-size:0.78rem">${s}</span>
+                <span style="margin-left:auto;font-family:monospace;font-weight:600;font-size:0.82rem;color:${scores[s]>0?'var(--accent)':'var(--muted)'}">
+                    ${scores[s]||'—'}
+                </span>
+            </div>`).join('');
+    }
+
+    function drawSprintDistanceBar(swimmer) {
+        const wrap = document.getElementById('sprint-distance-wrap');
+        // Sprint = 50s and 100s, Distance = 200 and up
+        // Get best FINA score per event (deduped across courses), then take top 3 of each
+        const seen = {};
+        for (const t of swimmer.times) {
+            const key = `${t.event.stroke}|${t.event.distance}`;
+            if (!seen[key] || t.time_seconds < seen[key].time_seconds) seen[key] = t;
+        }
+
+        const sprintPts = [], distPts = [];
+        for (const t of Object.values(seen)) {
+            const pts = finaPointsForTime(t.event.stroke, t.event.distance, t.event.course, swimmer.gender, t.time_seconds);
+            if (pts === null) continue;
+            if (t.event.distance <= 100) sprintPts.push(pts);
+            else distPts.push(pts);
+        }
+
+        sprintPts.sort((a,b)=>b-a);
+        distPts.sort((a,b)=>b-a);
+
+        const top3Sprint = sprintPts.slice(0,3);
+        const top3Dist   = distPts.slice(0,3);
+
+        if (!top3Sprint.length && !top3Dist.length) {
+            wrap.innerHTML = '<p class="empty-state">Not enough data.</p>';
+            return;
+        }
+
+        const avgSprint = top3Sprint.length ? Math.round(top3Sprint.reduce((a,b)=>a+b,0)/top3Sprint.length) : 0;
+        const avgDist   = top3Dist.length   ? Math.round(top3Dist.reduce((a,b)=>a+b,0)/top3Dist.length)     : 0;
+        const total = avgSprint + avgDist;
+        const sprintPct = total > 0 ? (avgSprint / total * 100) : 50;
+        const distPct   = 100 - sprintPct;
+
+        wrap.innerHTML = `
+            <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem;">
+                <span>Sprint <span style="font-family:monospace;color:var(--text2);font-weight:600">${avgSprint}</span></span>
+                <span>Distance <span style="font-family:monospace;color:var(--text2);font-weight:600">${avgDist}</span></span>
+            </div>
+            <div style="display:flex;height:28px;overflow:hidden;border:1px solid var(--border);">
+                <div style="width:${sprintPct.toFixed(1)}%;background:#93c5d8;transition:width 0.8s ease;display:flex;align-items:center;justify-content:center;">
+                    ${sprintPct > 15 ? `<span style="font-size:0.72rem;font-weight:600;color:#1a4a5e">${sprintPct.toFixed(0)}%</span>` : ''}
+                </div>
+                <div style="width:${distPct.toFixed(1)}%;background:#1a5a7a;transition:width 0.8s ease;display:flex;align-items:center;justify-content:center;">
+                    ${distPct > 15 ? `<span style="font-size:0.72rem;font-weight:600;color:#c8e8f4">${distPct.toFixed(0)}%</span>` : ''}
+                </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--muted);margin-top:0.35rem;">
+                <span>50s &amp; 100s (top ${top3Sprint.length})</span>
+                <span>200s &amp; up (top ${top3Dist.length})</span>
+            </div>`;
+    }
+
+    function buildToggles(swimmer) {
+        const wrap = document.getElementById('strengths-toggles');
+        if (!Object.keys(strengthsData).length) {
+            wrap.innerHTML = '<p class="empty-state">No progression data available.</p>';
+            return;
+        }
+        wrap.innerHTML = '';
+
+        // "All" / "None" buttons
+        const allBtn = document.createElement('button');
+        allBtn.className = 'event-toggle';
+        allBtn.textContent = 'All';
+        allBtn.style.background = 'var(--accent)'; allBtn.style.color = '#fff'; allBtn.style.borderColor = 'transparent';
+        allBtn.onclick = () => { activeKeys = new Set(Object.keys(strengthsData)); buildToggles(swimmer); renderStrengthsChart(); };
+        wrap.appendChild(allBtn);
+
+        const noneBtn = document.createElement('button');
+        noneBtn.className = 'event-toggle';
+        noneBtn.textContent = 'None';
+        noneBtn.onclick = () => { activeKeys.clear(); buildToggles(swimmer); renderStrengthsChart(); };
+        wrap.appendChild(noneBtn);
+
+        // Divider
+        const div = document.createElement('span');
+        div.style.cssText = 'width:1px;height:24px;background:var(--border);margin:0 0.25rem;align-self:center;';
+        wrap.appendChild(div);
+
+        for (const key of Object.keys(strengthsData)) {
+            const color = getEventColor(key);
+            const btn = document.createElement('button');
+            btn.className = 'event-toggle' + (activeKeys.has(key) ? ' active' : '');
+            btn.textContent = key;
+            btn.dataset.key = key;
+            if (activeKeys.has(key)) { btn.style.background = color; btn.style.borderColor = color; }
+            btn.onclick = () => {
+                if (activeKeys.has(key)) activeKeys.delete(key);
+                else activeKeys.add(key);
+                if (activeKeys.has(key)) { btn.classList.add('active'); btn.style.background = color; btn.style.borderColor = color; }
+                else { btn.classList.remove('active'); btn.style.background = ''; btn.style.borderColor = 'var(--border)'; btn.style.color = 'var(--muted)'; }
+                renderStrengthsChart();
+            };
+            wrap.appendChild(btn);
+        }
+    }
+
+    function renderStrengthsChart() {
+        const canvas = document.getElementById('strengths-canvas');
+        const empty = document.getElementById('strengths-empty');
+
+        const datasets = [];
+        for (const key of activeKeys) {
+            const ev = strengthsData[key];
+            if (!ev) continue;
+            const color = getEventColor(key);
+            datasets.push({
+                label: key,
+                data: ev.points.map(p => ({ x: p.x, y: p.y, meta: p.meta })),
+                borderColor: color,
+                backgroundColor: color + '18',
+                borderWidth: 2,
+                fill: false,
+                tension: 0.2,
+                pointRadius: 4,
+                pointHoverRadius: 7,
+                pointBackgroundColor: color,
+            });
+        }
+
+        if (strengthsChart) { strengthsChart.destroy(); strengthsChart = null; }
+
+        if (!datasets.length) {
+            canvas.style.display = 'none';
+            empty.style.display = 'block';
+            return;
+        }
+        canvas.style.display = 'block';
+        empty.style.display = 'none';
+
+        strengthsChart = new Chart(canvas.getContext('2d'), {
+            type: 'line',
+            data: { datasets },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                aspectRatio: 2.2,
+                interaction: { mode: 'nearest', intersect: false },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(255,255,255,0.97)',
+                        borderColor: 'var(--border)', borderWidth: 1,
+                        titleColor: 'var(--text)', bodyColor: 'var(--muted)',
+                        callbacks: {
+                            title: ctx => ctx[0].dataset.label,
+                            label: ctx => {
+                                const m = ctx.raw.meta;
+                                return [`${m.pts} pts  (${m.time})`, m.meet, new Date(m.date).toLocaleDateString()];
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        title: { display: true, text: 'FINA Points', color: 'var(--muted)', font: { size: 11 } },
+                        grid: { color: 'rgba(0,0,0,0.05)' },
+                        ticks: { color: 'var(--muted)' }
+                    },
+                    x: {
+                        type: 'time',
+                        time: { unit: 'year', displayFormats: { year: 'yyyy' }, tooltipFormat: 'MMM d, yyyy' },
+                        grid: { color: 'rgba(0,0,0,0.05)' },
+                        ticks: { color: 'var(--muted)' }
+                    }
+                }
+            }
+        });
+    }
+
+    // ── PROGRESS TAB ─────────────────────────────────────────────────────────
+    let progressChart = null;
+
+    function computeWeightedFina(times, gender, endOfYear) {
+        const cutoff = endOfYear < 9000 ? new Date(endOfYear, 11, 31) : new Date(9999, 11, 31);
+        const seen = {};
+        for (const t of times) {
+            const d = new Date(t.meet_date);
+            if (d > cutoff) continue;
+            const key = `${t.event.stroke}|${t.event.distance}`;
+            if (!seen[key] || t.time_seconds < seen[key].time_seconds) seen[key] = t;
+        }
+        const scored = [];
+        for (const t of Object.values(seen)) {
+            const pts = finaPointsForTime(t.event.stroke, t.event.distance, t.event.course, gender, t.time_seconds);
+            if (pts !== null) scored.push({ pts, label: `${t.event.distance} ${t.event.stroke} (${t.event.course})`, time: t.formatted_time });
+        }
+        scored.sort((a,b) => b.pts - a.pts);
+        const top4 = scored.slice(0, 4);
+        if (!top4.length) return null;
+        const weights = [0.40, 0.40, 0.15, 0.05];
+        let score;
+        if (top4.length >= 4)      score = top4.reduce((s,e,i) => s + e.pts*weights[i], 0);
+        else if (top4.length === 3) score = top4[0].pts*0.40 + top4[1].pts*0.40 + top4[2].pts*0.20;
+        else if (top4.length === 2) score = top4[0].pts*0.55 + top4[1].pts*0.45;
+        else                        score = top4[0].pts;
+        return { score: Math.round(score), top4 };
+    }
+
+    async function loadProgressChart(swimmer) {
+        const canvas = document.getElementById('progress-canvas');
+        const empty = document.getElementById('progress-empty');
+        const tableWrap = document.getElementById('progress-table-wrap');
+
+        if (progressChart) { progressChart.destroy(); progressChart = null; }
+        canvas.style.display = 'none';
+        empty.style.display = 'block';
+        tableWrap.classList.add('hidden');
+
+        if (!swimmer || !swimmer.times.length) return;
+
+        // Determine year range from all times (ignore as_of for this — we want full career arc)
+        const years = swimmer.times.map(t => new Date(t.meet_date).getFullYear());
+        const minYear = Math.min(...years);
+        const maxYear = Math.max(...years);
+
+        const yearData = [];
+        for (let y = minYear; y <= maxYear; y++) {
+            const result = computeWeightedFina(swimmer.times, swimmer.gender, y);
+            if (result) yearData.push({ year: y, score: result.score, top4: result.top4 });
+        }
+
+        if (!yearData.length) return;
+
+        canvas.style.display = 'block';
+        empty.style.display = 'none';
+
+        const color = '#1a7fa8';
+        progressChart = new Chart(canvas.getContext('2d'), {
+            type: 'line',
+            data: {
+                datasets: [{
+                    data: yearData.map(d => ({ x: new Date(d.year, 6, 1), y: d.score, meta: d })),
+                    borderColor: color,
+                    backgroundColor: color + '18',
+                    borderWidth: 2.5,
+                    fill: true,
+                    tension: 0.25,
+                    pointRadius: 5,
+                    pointHoverRadius: 8,
+                    pointBackgroundColor: color,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                aspectRatio: 2.4,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(255,255,255,0.97)',
+                        borderColor: '#c8dce9', borderWidth: 1,
+                        titleColor: '#0f1f2e', bodyColor: '#6b8fa8',
+                        titleFont: { size: 20, weight: '700', family: 'monospace' },
+                        callbacks: {
+                            title: ctx => `${ctx[0].raw.meta.score} pts`,
+                            label: ctx => ctx.raw.meta.top4.map(e => `${e.label}  ${e.time}`)
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        title: { display: true, text: 'FINA Score', color: '#6b8fa8', font: { size: 11 } },
+                        grid: { color: 'rgba(0,0,0,0.05)' },
+                        ticks: { color: '#6b8fa8' }
+                    },
+                    x: {
+                        type: 'time',
+                        time: { unit: 'year', displayFormats: { year: 'yyyy' }, tooltipFormat: 'yyyy' },
+                        grid: { color: 'rgba(0,0,0,0.05)' },
+                        ticks: { color: '#6b8fa8' }
+                    }
+                }
+            }
+        });
+
+        // Populate table
+        const tbody = document.getElementById('progress-table-body');
+        tbody.innerHTML = [...yearData].reverse().map(d => `
+            <tr class="main-row">
+                <td style="font-weight:600">${d.year}</td>
+                <td style="text-align:right;font-family:monospace;font-weight:700;font-size:1rem;color:var(--accent)">${d.score}</td>
+                <td style="font-size:0.78rem;color:var(--muted)">${d.top4.map(e=>`${e.label} <span style="font-family:monospace;color:var(--text2)">${e.time}</span>`).join(' · ')}</td>
+            </tr>`).join('');
+        tableWrap.classList.remove('hidden');
+    }
+
+    // ── COMPARE TAB ──────────────────────────────────────────────────────────
+    const COMPARE_COLORS = ['#1a7fa8','#e07b39','#0e9e82','#7a5ea8','#b03060'];
+    let compareSwimmers = []; // [{id, name, data}] — data = full swimmer response
+    let compareCharts = {};   // keyed by chart id
+
+    let compareSearchInitialized = false;
+    function setupCompareSearch() {
+        if (compareSearchInitialized) return;
+        compareSearchInitialized = true;
+        const input = document.getElementById('compare-search');
+        const results = document.getElementById('compare-results');
+        let debounce;
+        input.addEventListener('input', () => {
+            clearTimeout(debounce);
+            const q = input.value.trim().toLowerCase();
+            if (q.length < 2) { results.classList.add('hidden'); return; }
+            debounce = setTimeout(() => {
+                const matches = allSwimmers.filter(s =>
+                    formatName(s.name).toLowerCase().includes(q) || s.name.toLowerCase().includes(q)
+                ).slice(0, 8);
+                if (!matches.length) { results.classList.add('hidden'); return; }
+                results.innerHTML = matches.map(s => `
+                    <div onclick="addCompareSwimmer(${s.id})" class="result-item">
+                        <div>
+                            <div class="result-name">${formatName(s.name)}</div>
+                            <div class="result-team">${s.team?.name||'No Team'}</div>
+                        </div>
+                        <span class="result-arrow">→</span>
+                    </div>`).join('');
+                results.classList.remove('hidden');
+            }, 180);
+        });
+        document.addEventListener('click', e => {
+            if (!input.contains(e.target) && !results.contains(e.target)) results.classList.add('hidden');
+        });
+    }
+
+    async function addCompareSwimmer(id) {
+        document.getElementById('compare-results').classList.add('hidden');
+        document.getElementById('compare-search').value = '';
+        if (compareSwimmers.find(s => s.id === id)) return;
+        if (compareSwimmers.length >= 4) { alert('Max 4 swimmers'); return; }
+
+        const data = await (await fetch(`http://localhost:8000/swimmers/${id}`)).json();
+        compareSwimmers.push({ id, name: formatName(data.name), data });
+        renderCompareChips();
+        renderCompare();
+    }
+
+    function removeCompareSwimmer(id) {
+        compareSwimmers = compareSwimmers.filter(s => s.id !== id);
+        renderCompareChips();
+        renderCompare();
+    }
+
+    function clearCompare() {
+        compareSwimmers = [];
+        renderCompareChips();
+        renderCompare();
+    }
+
+    function renderCompareChips() {
+        const wrap = document.getElementById('compare-chips');
+        wrap.innerHTML = compareSwimmers.map((s, i) => {
+            const color = COMPARE_COLORS[i];
+            return `<div class="compare-chip" style="color:${color};border-color:${color}40;background:${color}12">
+                <span style="width:8px;height:8px;border-radius:50%;background:${color};flex-shrink:0;display:inline-block;"></span>
+                ${s.name}
+                <button onclick="removeCompareSwimmer(${s.id})" title="Remove">×</button>
+            </div>`;
+        }).join('');
+    }
+
+    function renderCompare() {
+        // Destroy existing charts
+        Object.values(compareCharts).forEach(c => { try { c.destroy(); } catch(e) {} });
+        compareCharts = {};
+
+        const wrap = document.getElementById('compare-content');
+        if (!compareSwimmers.length) {
+            wrap.innerHTML = `<div class="compare-empty-hint">
+                <div class="compare-empty-hint-icon">👥</div>
+                <p>Search for swimmers above and add up to 4 to compare their progression, best times, and FINA scores.</p>
+            </div>`;
+            return;
+        }
+
+        const sameAge = document.getElementById('same-age-toggle').checked;
+
+        // Compute age offsets when in sameAge mode
+        // Youngest swimmer = reference (offset 0); older swimmers have positive offsets
+        let ageOffsets = {};
+        if (sameAge && compareSwimmers.length > 1) {
+            const firstAges = compareSwimmers.map(s => {
+                const ages = s.data.times.map(t => t.age_at_meet).filter(a => a != null);
+                return ages.length ? Math.min(...ages) : 99;
+            });
+            const minFirstAge = Math.min(...firstAges);
+            compareSwimmers.forEach((s, i) => { ageOffsets[s.id] = firstAges[i] - minFirstAge; });
+        } else {
+            compareSwimmers.forEach(s => { ageOffsets[s.id] = 0; });
+        }
+
+        wrap.innerHTML = `
+            <div class="compare-section">
+                <div class="compare-section-label">
+                    FINA Score Over ${sameAge ? 'Age' : 'Year'}
+                    ${sameAge ? '<span class="compare-age-note">⇔ shifted by age gap</span>' : ''}
+                </div>
+                <div style="position:relative;min-height:300px;margin-bottom:0;">
+                    <canvas id="compare-fina-canvas"></canvas>
+                </div>
+            </div>
+            <div class="compare-section">
+                <div class="compare-section-label">Best Times by Event</div>
+                <div id="compare-best-wrap" style="overflow-x:auto;"></div>
+            </div>
+            <div class="compare-section">
+                <div class="compare-section-label">
+                    Event Progression
+                    ${sameAge ? '<span class="compare-age-note">⇔ shifted by age gap</span>' : ''}
+                </div>
+                <div class="compare-event-toggles" id="compare-event-toggles"></div>
+                <div style="position:relative;min-height:280px;">
+                    <canvas id="compare-event-canvas"></canvas>
+                    <p id="compare-event-empty" class="empty-state" style="display:none;padding:2rem 0">Select an event above to see progression.</p>
+                </div>
+            </div>`;
+
+        renderCompareFina(sameAge, ageOffsets);
+        renderCompareBestTimes();
+        renderCompareEventToggles();
+        // Store offsets for use in event chart
+        window._compareAgeOffsets = ageOffsets;
+    }
+
+    function renderCompareFina(sameAge, ageOffsets) {
+        ageOffsets = ageOffsets || {};
+        const datasets = compareSwimmers.map((s, i) => {
+            const color = COMPARE_COLORS[i];
+            const times = s.data.times;
+            const offset = ageOffsets[s.id] || 0;
+
+            // Build year-by-year or age-by-age FINA scores
+            const gender = s.data.gender;
+            const points = [];
+
+            if (sameAge) {
+                const ages = [...new Set(times.map(t => t.age_at_meet))].sort((a,b)=>a-b);
+                for (const age of ages) {
+                    const subset = times.filter(t => t.age_at_meet <= age);
+                    const result = computeWeightedFina(subset, gender, 9999);
+                    // Shift x by -offset so youngest swimmer is the reference baseline
+                    if (result) points.push({ x: age - offset, y: result.score, meta: result, realAge: age });
+                }
+            } else {
+                const years = times.map(t => new Date(t.meet_date).getFullYear());
+                const minY = Math.min(...years), maxY = Math.max(...years);
+                for (let y = minY; y <= maxY; y++) {
+                    const result = computeWeightedFina(times, gender, y);
+                    if (result) points.push({ x: new Date(y, 6, 1), y: result.score, meta: result, year: y });
+                }
+            }
+
+            return {
+                label: s.name,
+                data: points.map(p => ({ x: p.x, y: p.y, meta: p.meta, realAge: p.realAge })),
+                borderColor: color, backgroundColor: color+'18',
+                borderWidth: 2, fill: false, tension: 0.25,
+                pointRadius: 4, pointHoverRadius: 7, pointBackgroundColor: color,
+            };
+        });
+
+        const canvas = document.getElementById('compare-fina-canvas');
+        compareCharts['fina'] = new Chart(canvas.getContext('2d'), {
+            type: 'line',
+            data: { datasets },
+            options: {
+                responsive: true, maintainAspectRatio: true, aspectRatio: 2.4,
+                plugins: {
+                    legend: { display: true, position: 'top', labels: { boxWidth: 10, font: { size: 11 }, color: '#2e4a5e' } },
+                    tooltip: {
+                        backgroundColor: 'rgba(255,255,255,0.97)', borderColor: '#c8dce9', borderWidth: 1,
+                        titleColor: '#0f1f2e', bodyColor: '#6b8fa8',
+                        titleFont: { size: 16, weight: '700', family: 'monospace' },
+                        callbacks: {
+                            title: ctx => `${ctx[0].dataset.label} — ${ctx[0].raw.y} pts`,
+                            label: ctx => {
+                                const lines = ctx.raw.meta.top4.map(e => `${e.label}  ${e.time}`);
+                                if (sameAge && ctx.raw.realAge != null) lines.unshift(`Age ${ctx.raw.realAge}`);
+                                return lines;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: { title: { display: true, text: 'FINA Score', color: '#6b8fa8', font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { color: '#6b8fa8' } },
+                    x: sameAge
+                        ? { type: 'linear', title: { display: true, text: 'Equivalent Age (youngest as reference)', color: '#6b8fa8', font: { size: 11 } }, ticks: { color: '#6b8fa8', stepSize: 1 }, grid: { color: 'rgba(0,0,0,0.05)' } }
+                        : { type: 'time', time: { unit: 'year', displayFormats: { year: 'yyyy' } }, grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { color: '#6b8fa8' } }
+                }
+            }
+        });
+    }
+
+    function renderCompareBestTimes() {
+        // Collect all events swum by any compared swimmer
+        const eventSet = new Set();
+        for (const s of compareSwimmers) {
+            for (const t of s.data.times) eventSet.add(`${t.event.distance}|${t.event.stroke}|${t.event.course}`);
+        }
+
+        // Group by stroke
+        const byStroke = {};
+        for (const key of eventSet) {
+            const [dist, stroke, course] = key.split('|');
+            if (!byStroke[stroke]) byStroke[stroke] = [];
+            byStroke[stroke].push({ dist: parseInt(dist), stroke, course, key });
+        }
+
+        const strokeOrder = ['Free','Back','Breast','Fly','IM'];
+        let html = '';
+        for (const stroke of strokeOrder) {
+            const events = byStroke[stroke];
+            if (!events) continue;
+            events.sort((a,b) => a.dist - b.dist);
+
+            html += `<table class="compare-best-table" style="margin-bottom:1.25rem;">
+                <thead><tr>
+                    <th>${stroke}</th>
+                    ${compareSwimmers.map((s,i) => `<th style="color:${COMPARE_COLORS[i]}">${s.name}</th>`).join('')}
+                </tr></thead><tbody>`;
+
+            for (const ev of events) {
+                // Get each swimmer's best time for this event
+                const bests = compareSwimmers.map(s => {
+                    const matching = s.data.times.filter(t =>
+                        t.event.stroke === ev.stroke && t.event.distance === ev.dist && t.event.course === ev.course
+                    );
+                    if (!matching.length) return null;
+                    return matching.reduce((best, t) => t.time_seconds < best.time_seconds ? t : best);
+                });
+
+                // Find fastest
+                const times_secs = bests.map(b => b ? b.time_seconds : Infinity);
+                const minTime = Math.min(...times_secs);
+
+                html += `<tr>
+                    <td style="color:var(--muted);font-size:0.8rem">${ev.dist} ${ev.course}</td>
+                    ${bests.map((b, i) => {
+                        if (!b) return `<td style="color:var(--muted)">—</td>`;
+                        const isWin = b.time_seconds === minTime;
+                        return `<td class="${isWin ? 'compare-best-win' : ''}" style="font-family:monospace">${b.formatted_time}</td>`;
+                    }).join('')}
+                </tr>`;
+            }
+            html += '</tbody></table>';
+        }
+        document.getElementById('compare-best-wrap').innerHTML = html;
+    }
+
+    // Event progression for compare — all swimmers, one event
+    let compareActiveEvent = null;
+
+    function renderCompareEventToggles() {
+        const eventSet = {};
+        for (const s of compareSwimmers) {
+            for (const t of s.data.times) {
+                const key = `${t.event.distance} ${t.event.stroke} (${t.event.course})`;
+                eventSet[key] = { dist: t.event.distance, stroke: t.event.stroke, course: t.event.course };
+            }
+        }
+        const keys = Object.keys(eventSet).sort();
+        const wrap = document.getElementById('compare-event-toggles');
+        wrap.innerHTML = keys.map(key => `
+            <button class="event-toggle ${compareActiveEvent===key?'active':''}"
+                style="${compareActiveEvent===key?'background:var(--accent);color:#fff;border-color:var(--accent)':''}"
+                onclick="selectCompareEvent('${key}')">${key}</button>`).join('');
+        compareEventDefs = eventSet;
+    }
+    let compareEventDefs = {};
+
+    function selectCompareEvent(key) {
+        compareActiveEvent = key;
+        // Rebuild toggles
+        const wrap = document.getElementById('compare-event-toggles');
+        wrap.querySelectorAll('.event-toggle').forEach(btn => {
+            const active = btn.textContent.trim() === key;
+            btn.classList.toggle('active', active);
+            btn.style.background = active ? 'var(--accent)' : '';
+            btn.style.color = active ? '#fff' : '';
+            btn.style.borderColor = active ? 'var(--accent)' : 'var(--border)';
+        });
+        renderCompareEventChart(key);
+    }
+
+    function renderCompareEventChart(key) {
+        if (compareCharts['event']) { compareCharts['event'].destroy(); delete compareCharts['event']; }
+        const canvas = document.getElementById('compare-event-canvas');
+        const empty = document.getElementById('compare-event-empty');
+        const ev = compareEventDefs[key];
+        if (!ev) { canvas.style.display='none'; empty.style.display='block'; return; }
+
+        const sameAge = document.getElementById('same-age-toggle').checked;
+
+        const datasets = compareSwimmers.map((s, i) => {
+            const color = COMPARE_COLORS[i];
+            const filtered = s.data.times
+                .filter(t => t.event.stroke===ev.stroke && t.event.distance===ev.dist && t.event.course===ev.course);
+            if (!filtered.length) return null;
+
+            let points;
+            if (sameAge) {
+                // One point per age — best (fastest) time at that age
+                const byAge = {};
+                for (const t of filtered) {
+                    const age = t.age_at_meet;
+                    if (!byAge[age] || t.time_seconds < byAge[age].time_seconds) byAge[age] = t;
+                }
+                points = Object.values(byAge)
+                    .sort((a, b) => a.age_at_meet - b.age_at_meet)
+                    .map(t => ({ x: t.age_at_meet, y: t.time_seconds, meta: { time: t.formatted_time, date: t.meet_date, age: t.age_at_meet } }));
+            } else {
+                points = filtered
+                    .sort((a, b) => new Date(a.meet_date) - new Date(b.meet_date))
+                    .map(t => ({ x: new Date(t.meet_date), y: t.time_seconds, meta: { time: t.formatted_time, date: t.meet_date, age: t.age_at_meet } }));
+            }
+
+            return {
+                label: s.name,
+                data: points,
+                borderColor: color, backgroundColor: color+'18',
+                borderWidth: 2, fill: false, tension: 0.2,
+                pointRadius: 4, pointHoverRadius: 7, pointBackgroundColor: color,
+            };
+        }).filter(Boolean);
+
+        if (!datasets.length) { canvas.style.display='none'; empty.style.display='block'; return; }
+        canvas.style.display='block'; empty.style.display='none';
+
+        compareCharts['event'] = new Chart(canvas.getContext('2d'), {
+            type: 'line',
+            data: { datasets },
+            options: {
+                responsive: true, maintainAspectRatio: true, aspectRatio: 2.2,
+                plugins: {
+                    legend: { display: true, position: 'top', labels: { boxWidth: 10, font: { size: 11 }, color: '#2e4a5e' } },
+                    tooltip: {
+                        backgroundColor: 'rgba(255,255,255,0.97)', borderColor: '#c8dce9', borderWidth: 1,
+                        titleFont: { size: 18, weight: '700', family: 'monospace' },
+                        titleColor: '#0f1f2e', bodyColor: '#6b8fa8',
+                        callbacks: {
+                            title: ctx => ctx[0].raw.meta.time,
+                            label: ctx => sameAge
+                                ? `Age ${ctx.raw.meta.age} — ${ctx.dataset.label}`
+                                : `${new Date(ctx.raw.meta.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})} — ${ctx.dataset.label}`
+                        }
+                    }
+                },
+                scales: {
+                    y: { reverse: true, grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { color: '#6b8fa8', callback: v => formatTime(v) } },
+                    x: sameAge
+                        ? { type: 'linear', title: { display: true, text: 'Age', color: '#6b8fa8', font: { size: 11 } }, ticks: { color: '#6b8fa8', stepSize: 1 }, grid: { color: 'rgba(0,0,0,0.05)' } }
+                        : { type: 'time', time: { unit: 'year', displayFormats: { year: 'yyyy' } }, grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { color: '#6b8fa8' } }
+                }
+            }
+        });
+    }
+
+    function switchTab(tab, e) {
+        document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hidden'));
+        document.getElementById('tab-'+tab).classList.remove('hidden');
+        e.target.classList.add('active');
+        if (tab === 'strengths' && strengthsChart) strengthsChart.resize();
+        if (tab === 'progress' && progressChart) progressChart.resize();
+        if (tab === 'compare') {
+            setupCompareSearch();
+            Object.values(compareCharts).forEach(c => { try { c.resize(); } catch(e){} });
+        }
+    }
+
+    document.getElementById('age-plus').addEventListener('click',()=>{if(!currentSwimmer)return;adjustedAge=Math.min((adjustedAge??currentSwimmer.age_at_last_meet??18)+1,25);updateAgeDisplay();loadCutsAnalysis();});
+    document.getElementById('age-minus').addEventListener('click',()=>{if(!currentSwimmer)return;adjustedAge=Math.max((adjustedAge??currentSwimmer.age_at_last_meet??18)-1,8);updateAgeDisplay();loadCutsAnalysis();});
+    document.getElementById('reset-age-btn').addEventListener('click',()=>{adjustedAge=null;updateAgeDisplay();loadCutsAnalysis();});
+    document.getElementById('standards-select').addEventListener('change',loadCutsAnalysis);
+    window.addEventListener('resize',()=>{
+        Object.values(progressionCharts).forEach(c=>c?.resize());
+        if (strengthsChart) strengthsChart.resize();
+        if (progressChart) progressChart.resize();
+    });
+    loadSwimmers();
+</script>
+</body>
+</html>

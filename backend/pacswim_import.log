@@ -1,0 +1,170 @@
+2026-02-19 11:06:06,104 - INFO - 🏊 Starting simple import (last 1 months)
+2026-02-19 11:06:06,105 - INFO - Fetching meets from https://www.pacswim.org/swim-meet-results?year=2026
+2026-02-19 11:06:06,432 - INFO - Found 13 meet links for 2026
+2026-02-19 11:06:06,433 - INFO - Found 13 recent meets
+2026-02-19 11:06:06,433 - INFO - Importing meet: Senior 2 P&F Championship Meet (host: SCSC)
+2026-02-19 11:06:06,433 - INFO - Date: 2026-02-14
+2026-02-19 11:06:06,433 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2816/santa-clara-senior-open-trials-and-finals.htm
+2026-02-19 11:06:06,459 - ERROR - ❌ Failed to import Senior 2 P&F Championship Meet (host: SCSC)
+2026-02-19 11:06:06,459 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:06:09,465 - INFO - Importing meet: SRN 14&U SCY Invitational Meet
+2026-02-19 11:06:09,465 - INFO - Date: 2026-02-13
+2026-02-19 11:06:09,465 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2847/srn-results-revised.htm
+2026-02-19 11:06:09,505 - ERROR - ❌ Failed to import SRN 14&U SCY Invitational Meet
+2026-02-19 11:06:09,505 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:06:12,510 - INFO - Importing meet: PSL Super Finals SCY Invitational T&F
+2026-02-19 11:06:12,511 - INFO - Date: 2026-02-07
+2026-02-19 11:06:12,511 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2985/2026-psl-super-finals-invite-results.htm
+2026-02-19 11:06:12,553 - ERROR - ❌ Failed to import PSL Super Finals SCY Invitational T&F
+2026-02-19 11:06:12,554 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:06:15,559 - INFO - Importing meet: Palo Alto Stanford Aquatics SCY C/B/A+ Meet
+2026-02-19 11:06:15,559 - INFO - Date: 2026-02-07
+2026-02-19 11:06:15,559 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2956/pasa-meet-results.pdf
+2026-02-19 11:06:15,598 - ERROR - ❌ Failed to import Palo Alto Stanford Aquatics SCY C/B/A+ Meet
+2026-02-19 11:06:15,598 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:06:18,599 - INFO - Importing meet: ALTO Swim Club SCY C/B/A+ Meet
+2026-02-19 11:06:18,600 - INFO - Date: 2026-02-07
+2026-02-19 11:06:18,600 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2955/alto-results-revised.htm
+2026-02-19 11:06:18,640 - ERROR - ❌ Failed to import ALTO Swim Club SCY C/B/A+ Meet
+2026-02-19 11:06:18,640 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:06:21,645 - INFO - Importing meet: Valley Splash SCY C/B/A+ Meet
+2026-02-19 11:06:21,646 - INFO - Date: 2026-02-07
+2026-02-19 11:06:21,646 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2930/vs-results.html
+2026-02-19 11:06:21,691 - ERROR - ❌ Failed to import Valley Splash SCY C/B/A+ Meet
+2026-02-19 11:06:21,692 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:06:24,697 - INFO - Importing meet: Valentine's Day Age Group Open (host: DDST)
+2026-02-19 11:06:24,697 - INFO - Date: 2026-02-06
+2026-02-19 11:06:24,697 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2885/ddst-results-2.26.htm
+2026-02-19 11:06:24,732 - ERROR - ❌ Failed to import Valentine's Day Age Group Open (host: DDST)
+2026-02-19 11:06:24,732 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:06:27,737 - INFO - Importing meet: Zone 2 Winter SCY Championships
+2026-02-19 11:06:27,738 - INFO - Date: 2026-01-31
+2026-02-19 11:06:27,738 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2907/2026-01-31-zone-2-winter-scy-championships---results.htm
+2026-02-19 11:06:27,787 - ERROR - ❌ Failed to import Zone 2 Winter SCY Championships
+2026-02-19 11:06:27,787 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:06:30,793 - INFO - Importing meet: Peggy Ramirez Memorial Zone 3 Winter Championships
+2026-02-19 11:06:30,793 - INFO - Date: 2026-01-31
+2026-02-19 11:06:30,793 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2846/zone-3-results-updated.pdf
+2026-02-19 11:06:30,840 - ERROR - ❌ Failed to import Peggy Ramirez Memorial Zone 3 Winter Championships
+2026-02-19 11:06:30,840 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:06:33,845 - INFO - Importing meet: PLS Superleague SCY Championships
+2026-02-19 11:06:33,846 - INFO - Date: 2026-01-31
+2026-02-19 11:06:33,846 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2984/pls-superleague-final-results.pdf
+2026-02-19 11:06:33,893 - ERROR - ❌ Failed to import PLS Superleague SCY Championships
+2026-02-19 11:06:33,894 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:06:36,899 - INFO - Importing meet: The Olympic Club SCM Distance Meet
+2026-02-19 11:06:36,899 - INFO - Date: 2026-01-25
+2026-02-19 11:06:36,900 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2845/toc-distance-meet-results.htm
+2026-02-19 11:06:36,945 - ERROR - ❌ Failed to import The Olympic Club SCM Distance Meet
+2026-02-19 11:06:36,946 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:06:39,951 - INFO - Importing meet: Zone 1N SCY Championships
+2026-02-19 11:06:39,951 - INFO - Date: 2026-01-24
+2026-02-19 11:06:39,951 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2954/2026-zone-1-north-championships-meet.htm
+2026-02-19 11:06:39,996 - ERROR - ❌ Failed to import Zone 1N SCY Championships
+2026-02-19 11:06:39,996 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:06:43,000 - INFO - Importing meet: Senior Open Meet (host: OAPB)
+2026-02-19 11:06:43,000 - INFO - Date: 2026-01-24
+2026-02-19 11:06:43,000 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2815/2026-01-24-orinda-senior-open-meet---results.htm
+2026-02-19 11:06:43,042 - ERROR - ❌ Failed to import Senior Open Meet (host: OAPB)
+2026-02-19 11:06:43,043 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:06:46,048 - INFO - 🎉 Import complete!
+2026-02-19 11:06:46,048 - INFO - ✅ Successful imports: 0
+2026-02-19 11:06:46,049 - INFO - ❌ Failed imports: 13
+2026-02-19 11:10:30,094 - INFO - 🏊 Starting simple import (last 1 months)
+2026-02-19 11:10:30,094 - INFO - Fetching meets from https://www.pacswim.org/swim-meet-results?year=2026
+2026-02-19 11:10:30,413 - INFO - Found 13 meet links for 2026
+2026-02-19 11:10:30,413 - INFO - Found 13 recent meets
+2026-02-19 11:10:30,413 - INFO - Importing meet: Senior 2 P&F Championship Meet (host: SCSC)
+2026-02-19 11:10:30,413 - INFO - Date: 2026-02-14
+2026-02-19 11:10:30,413 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2816/santa-clara-senior-open-trials-and-finals.htm
+2026-02-19 11:10:30,440 - ERROR - ❌ Failed to import Senior 2 P&F Championship Meet (host: SCSC)
+2026-02-19 11:10:30,440 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/./import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:10:33,445 - INFO - Importing meet: SRN 14&U SCY Invitational Meet
+2026-02-19 11:10:33,446 - INFO - Date: 2026-02-13
+2026-02-19 11:10:33,446 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2847/srn-results-revised.htm
+2026-02-19 11:10:33,482 - ERROR - ❌ Failed to import SRN 14&U SCY Invitational Meet
+2026-02-19 11:10:33,482 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/./import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:10:36,488 - INFO - Importing meet: PSL Super Finals SCY Invitational T&F
+2026-02-19 11:10:36,488 - INFO - Date: 2026-02-07
+2026-02-19 11:10:36,488 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2985/2026-psl-super-finals-invite-results.htm
+2026-02-19 11:10:36,518 - ERROR - ❌ Failed to import PSL Super Finals SCY Invitational T&F
+2026-02-19 11:10:36,518 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/./import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:10:39,524 - INFO - Importing meet: Palo Alto Stanford Aquatics SCY C/B/A+ Meet
+2026-02-19 11:10:39,524 - INFO - Date: 2026-02-07
+2026-02-19 11:10:39,524 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2956/pasa-meet-results.pdf
+2026-02-19 11:10:39,563 - ERROR - ❌ Failed to import Palo Alto Stanford Aquatics SCY C/B/A+ Meet
+2026-02-19 11:10:39,563 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/./import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:10:42,568 - INFO - Importing meet: ALTO Swim Club SCY C/B/A+ Meet
+2026-02-19 11:10:42,569 - INFO - Date: 2026-02-07
+2026-02-19 11:10:42,569 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2955/alto-results-revised.htm
+2026-02-19 11:10:42,608 - ERROR - ❌ Failed to import ALTO Swim Club SCY C/B/A+ Meet
+2026-02-19 11:10:42,608 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/./import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:10:45,614 - INFO - Importing meet: Valley Splash SCY C/B/A+ Meet
+2026-02-19 11:10:45,614 - INFO - Date: 2026-02-07
+2026-02-19 11:10:45,614 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2930/vs-results.html
+2026-02-19 11:10:45,648 - ERROR - ❌ Failed to import Valley Splash SCY C/B/A+ Meet
+2026-02-19 11:10:45,648 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/./import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:10:48,653 - INFO - Importing meet: Valentine's Day Age Group Open (host: DDST)
+2026-02-19 11:10:48,654 - INFO - Date: 2026-02-06
+2026-02-19 11:10:48,654 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2885/ddst-results-2.26.htm
+2026-02-19 11:10:48,703 - ERROR - ❌ Failed to import Valentine's Day Age Group Open (host: DDST)
+2026-02-19 11:10:48,704 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/./import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:10:51,709 - INFO - Importing meet: Zone 2 Winter SCY Championships
+2026-02-19 11:10:51,711 - INFO - Date: 2026-01-31
+2026-02-19 11:10:51,711 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2907/2026-01-31-zone-2-winter-scy-championships---results.htm
+2026-02-19 11:10:51,760 - ERROR - ❌ Failed to import Zone 2 Winter SCY Championships
+2026-02-19 11:10:51,760 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/./import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:10:54,765 - INFO - Importing meet: Peggy Ramirez Memorial Zone 3 Winter Championships
+2026-02-19 11:10:54,766 - INFO - Date: 2026-01-31
+2026-02-19 11:10:54,766 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2846/zone-3-results-updated.pdf
+2026-02-19 11:10:54,812 - ERROR - ❌ Failed to import Peggy Ramirez Memorial Zone 3 Winter Championships
+2026-02-19 11:10:54,812 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/./import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:10:57,817 - INFO - Importing meet: PLS Superleague SCY Championships
+2026-02-19 11:10:57,818 - INFO - Date: 2026-01-31
+2026-02-19 11:10:57,818 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2984/pls-superleague-final-results.pdf
+2026-02-19 11:10:57,866 - ERROR - ❌ Failed to import PLS Superleague SCY Championships
+2026-02-19 11:10:57,866 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/./import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:11:00,872 - INFO - Importing meet: The Olympic Club SCM Distance Meet
+2026-02-19 11:11:00,872 - INFO - Date: 2026-01-25
+2026-02-19 11:11:00,872 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2845/toc-distance-meet-results.htm
+2026-02-19 11:11:00,919 - ERROR - ❌ Failed to import The Olympic Club SCM Distance Meet
+2026-02-19 11:11:00,919 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/./import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:11:03,924 - INFO - Importing meet: Zone 1N SCY Championships
+2026-02-19 11:11:03,925 - INFO - Date: 2026-01-24
+2026-02-19 11:11:03,925 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2954/2026-zone-1-north-championships-meet.htm
+2026-02-19 11:11:03,972 - ERROR - ❌ Failed to import Zone 1N SCY Championships
+2026-02-19 11:11:03,972 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/./import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:11:06,974 - INFO - Importing meet: Senior Open Meet (host: OAPB)
+2026-02-19 11:11:06,974 - INFO - Date: 2026-01-24
+2026-02-19 11:11:06,974 - INFO - URL: https://www.pacswim.org/userfiles/meets/documents/2815/2026-01-24-orinda-senior-open-meet---results.htm
+2026-02-19 11:11:07,023 - ERROR - ❌ Failed to import Senior Open Meet (host: OAPB)
+2026-02-19 11:11:07,023 - ERROR - Error output: /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/Users/merma29/swim-website/backend/./import_pacswim.py': [Errno 2] No such file or directory
+
+2026-02-19 11:11:10,029 - INFO - 🎉 Import complete!
+2026-02-19 11:11:10,029 - INFO - ✅ Successful imports: 0
+2026-02-19 11:11:10,029 - INFO - ❌ Failed imports: 13

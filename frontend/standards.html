@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Standards — Swim Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #eef4f8;
+            --surface: #ffffff;
+            --surface2: #f4f8fb;
+            --border: #c8dce9;
+            --border-strong: #a8c4d8;
+            --accent: #1a7fa8;
+            --accent2: #0e9e82;
+            --accent-light: #e4f2f8;
+            --text: #0f1f2e;
+            --text2: #2e4a5e;
+            --muted: #6b8fa8;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 300;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background:
+                radial-gradient(ellipse at 95% 5%, rgba(26,127,168,0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 5% 95%, rgba(14,158,130,0.04) 0%, transparent 50%);
+        }
+
+        .page { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 0 2rem 4rem; }
+
+        nav {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 1.5rem 0; border-bottom: 1px solid var(--border); margin-bottom: 2.5rem;
+            animation: fade-down 0.5s ease forwards;
+        }
+        .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--accent); text-decoration: none; letter-spacing: 0.04em; }
+        .nav-back { font-size: 0.8rem; color: var(--muted); text-decoration: none; letter-spacing: 0.1em; text-transform: uppercase; transition: color 0.2s; }
+        .nav-back:hover { color: var(--accent); }
+
+        .page-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem,5vw,3.2rem); font-weight: 900; line-height: 1; margin-bottom: 0.4rem; opacity: 0; animation: fade-up 0.6s ease forwards; animation-delay: 0.1s; }
+        .page-title em { font-style: italic; color: var(--accent); }
+        .page-sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 2rem; opacity: 0; animation: fade-up 0.6s ease forwards; animation-delay: 0.2s; }
+
+        .cards-stack { border: 1px solid var(--border); margin-bottom: 2rem; }
+        .card {
+            background: var(--surface); padding: 1.75rem 2rem;
+            border-bottom: 1px solid var(--border);
+            opacity: 0; animation: fade-up 0.55s ease forwards;
+        }
+        .card:last-child { border-bottom: none; }
+        .card:nth-child(1) { animation-delay: 0.25s; }
+        .card:nth-child(2) { animation-delay: 0.38s; }
+
+        .card-title {
+            font-family: 'Playfair Display', serif; font-size: 0.85rem; font-weight: 700;
+            color: var(--text2); text-transform: uppercase; letter-spacing: 0.1em;
+            margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.6rem;
+        }
+        .card-title::before { content: ''; display: block; width: 3px; height: 1em; background: linear-gradient(to bottom, var(--accent), var(--accent2)); }
+
+        /* Filters */
+        .filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
+        .filter-group { display: flex; flex-direction: column; gap: 0.4rem; }
+        .filter-label { font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+        .filter-input, .filter-select {
+            background: var(--surface2); border: 1px solid var(--border); border-radius: 0;
+            padding: 0.6rem 0.85rem; color: var(--text); font-family: 'DM Sans', sans-serif;
+            font-size: 0.88rem; outline: none; transition: border-color 0.2s, box-shadow 0.2s; width: 100%;
+        }
+        .filter-input:focus, .filter-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(26,127,168,0.09); }
+        .filter-input::placeholder { color: var(--muted); }
+        .filter-hint { font-size: 0.7rem; color: var(--muted); }
+
+        .filter-summary { margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--muted); display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem; }
+        .filter-tag { background: var(--accent-light); border: 1px solid rgba(26,127,168,0.2); padding: 0.15rem 0.6rem; font-size: 0.75rem; color: var(--accent); }
+
+        /* Loading */
+        .loading-state { text-align: center; padding: 3rem 0; color: var(--muted); }
+        .spinner { width: 32px; height: 32px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.75s linear infinite; margin: 0 auto 1rem; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Table */
+        .table-wrap { border: 1px solid var(--border); overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 500px; }
+        thead tr { background: var(--surface2); border-bottom: 2px solid var(--border); }
+        thead th { padding: 0.75rem 1rem; text-align: left; font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); font-weight: 400; white-space: nowrap; }
+        thead th.sortable { cursor: pointer; user-select: none; transition: color 0.15s; }
+        thead th.sortable:hover, thead th.sorted { color: var(--accent); }
+
+        tbody tr { border-bottom: 1px solid var(--border); transition: background 0.12s; }
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: var(--accent-light); }
+        tbody td { padding: 0.7rem 1rem; font-size: 0.88rem; color: var(--text2); vertical-align: middle; }
+
+        .time-mono { font-family: monospace; font-size: 0.95rem; color: var(--text); font-weight: 500; }
+        .time-tba  { font-family: monospace; font-size: 0.88rem; color: var(--muted); font-style: italic; }
+
+        /* Badges — all sharp */
+        .badge { display: inline-block; padding: 0.18rem 0.5rem; font-size: 0.7rem; letter-spacing: 0.06em; font-weight: 500; white-space: nowrap; border-left: 2px solid; }
+        .badge-scy    { background: rgba(26,127,168,0.08);  border-color: #1a7fa8; color: #1a7fa8; }
+        .badge-lcm    { background: rgba(14,158,130,0.08);  border-color: #0e9e82; color: #0e9e82; }
+        .badge-scm    { background: rgba(122,94,10,0.08);   border-color: #7a5e0a; color: #7a5e0a; }
+        .badge-male   { background: rgba(59,130,246,0.08);  border-color: #3b82f6; color: #2563eb; }
+        .badge-female { background: rgba(236,72,153,0.08);  border-color: #ec4899; color: #db2777; }
+        .badge-aaaa   { background: rgba(202,138,4,0.1);    border-color: #ca8a04; color: #92400e; }
+        .badge-aaa    { background: rgba(234,88,12,0.09);   border-color: #ea580c; color: #c2410c; }
+        .badge-aa     { background: rgba(220,38,38,0.08);   border-color: #dc2626; color: #b91c1c; }
+        .badge-a      { background: rgba(124,58,237,0.08);  border-color: #7c3aed; color: #6d28d9; }
+        .badge-bb     { background: rgba(26,127,168,0.09);  border-color: #1a7fa8; color: #1a7fa8; }
+        .badge-b      { background: rgba(22,163,74,0.09);   border-color: #16a34a; color: #15803d; }
+        .badge-agc    { background: rgba(79,70,229,0.08);   border-color: #4f46e5; color: #4338ca; }
+        .badge-other  { background: rgba(107,143,168,0.08); border-color: #6b8fa8; color: #6b8fa8; }
+
+        /* No results */
+        .no-results { text-align: center; padding: 4rem 0; color: var(--muted); }
+        .no-results-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+        .no-results h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--text); margin-bottom: 0.5rem; }
+
+        .hidden { display: none !important; }
+
+        @keyframes fade-up   { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fade-down { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 640px) { .filters-grid { grid-template-columns: 1fr 1fr; } }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <nav>
+        <a href="home.html" class="nav-logo">SwimTracker</a>
+        <div style="display:flex;align-items:center;gap:2rem;">
+            <a href="index.html" class="nav-back">Swimmers</a>
+            <a href="home.html" class="nav-back">← Home</a>
+        </div>
+    </nav>
+
+    <h1 class="page-title">Time Standards</em></h1>
+    <p class="page-sub">Qualifying times for meets and age groups</p>
+
+    <div class="cards-stack">
+        <!-- Filters -->
+        <div class="card">
+            <div class="card-title">Filter Standards</div>
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label class="filter-label" for="ageInput">Your Age</label>
+                    <input type="number" id="ageInput" class="filter-input" placeholder="e.g. 15" min="8" max="25" />
+                    <p class="filter-hint">Shows your age group + Open</p>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label" for="genderFilter">Gender</label>
+                    <select id="genderFilter" class="filter-select">
+                        <option value="">All Genders</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label" for="courseFilter">Course</label>
+                    <select id="courseFilter" class="filter-select">
+                        <option value="">All Courses</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label" for="eventSearch">Search Event</label>
+                    <input type="text" id="eventSearch" class="filter-input" placeholder="50 Free, Butterfly…" />
+                </div>
+            </div>
+            <div id="filterSummary" class="filter-summary"></div>
+        </div>
+
+        <!-- Results -->
+        <div class="card">
+            <div class="card-title">Standards</div>
+
+            <div id="loadingState" class="loading-state">
+                <div class="spinner"></div>
+                <p>Loading time standards…</p>
+            </div>
+
+            <div id="resultsContainer" class="table-wrap hidden">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="sortable" onclick="sortBy('event')">Event <span id="sort-event"></span></th>
+                            <th>Course</th>
+                            <th>Gender</th>
+                            <th>Age Group</th>
+                            <th class="sortable" onclick="sortBy('standard')">Standard <span id="sort-standard"></span></th>
+                            <th class="sortable" onclick="sortBy('time')">Time <span id="sort-time"></span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsTable"></tbody>
+                </table>
+            </div>
+
+            <div id="noResultsMessage" class="no-results hidden">
+                <div class="no-results-icon">🔍</div>
+                <h3>No Standards Found</h3>
+                <p>Try adjusting your filters or search terms.</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const API_BASE = 'http://localhost:8000';
+    let allStandards = [], filteredStandards = [], sortKey = null, sortDir = 1;
+
+    async function initializePage() {
+        try {
+            await loadMetadata();
+            await loadStandards();
+            setupEventHandlers();
+        } catch(e) {
+            document.getElementById('loadingState').innerHTML = `<p style="color:#b03030">Error loading data. Make sure your API is running at ${API_BASE}</p>`;
+        }
+    }
+
+    async function loadMetadata() {
+        const res = await fetch(`${API_BASE}/standards-metadata`);
+        const meta = await res.json();
+        const sel = document.getElementById('courseFilter');
+        meta.courses.forEach(c => { const o=document.createElement('option'); o.value=c; o.textContent=c; sel.appendChild(o); });
+    }
+
+    async function loadStandards() {
+        allStandards = await (await fetch(`${API_BASE}/time-standards`)).json();
+        filteredStandards = [...allStandards];
+        document.getElementById('loadingState').classList.add('hidden');
+        displayResults(); updateFilterSummary();
+    }
+
+    function setupEventHandlers() {
+        ['genderFilter','courseFilter'].forEach(id => document.getElementById(id).addEventListener('change', applyFilters));
+        document.getElementById('ageInput').addEventListener('input', applyFilters);
+        document.getElementById('eventSearch').addEventListener('input', applyFilters);
+    }
+
+    function getAgeGroupsForAge(age) {
+        if (!age) return [];
+        const n = parseInt(age), g = [];
+        if (n<=10) g.push('10&U'); else if(n<=12) g.push('11-12'); else if(n<=14) g.push('13-14');
+        else if(n<=16) g.push('15-16'); else if(n<=18) g.push('17-18'); else { g.push('19-24'); g.push('Senior'); }
+        if (n>=13) g.push('Open');
+        return [...new Set(g)];
+    }
+
+    function applyFilters() {
+        const age=document.getElementById('ageInput').value, gender=document.getElementById('genderFilter').value,
+              course=document.getElementById('courseFilter').value, q=document.getElementById('eventSearch').value.toLowerCase();
+        const ageGroups=getAgeGroupsForAge(age);
+        filteredStandards = allStandards.filter(s => {
+            if (age&&!ageGroups.includes(s.age_group)) return false;
+            if (gender&&s.gender!==gender) return false;
+            if (course&&s.event.course!==course) return false;
+            if (q) { const n=s.event.name.toLowerCase(),st=s.event.stroke.toLowerCase(),d=s.event.distance.toString(); if(!n.includes(q)&&!st.includes(q)&&!d.includes(q)) return false; }
+            return true;
+        });
+        displayResults(); updateFilterSummary();
+    }
+
+    function getStandardOrder(n) {
+        const o={'AAAA':1,'AAA':2,'AA':3,'A':4,'BB':5,'B':6,'AGC':10,'Far Westerns':20,'Far Westerns Bonus':21,'Olympic trials (2024 LCM)':30,'Nationals':31,'U.S. Open':32,'Summer Juniors':33,'Winter Juniors':34,'Futures':35,'Sectionals':36,'Western Zone Senior Meet':37,'Senior Open':38,'Senior 2':39};
+        return o[n]||999;
+    }
+
+    function sortBy(key) {
+        if (sortKey===key) sortDir*=-1; else { sortKey=key; sortDir=1; }
+        ['event','standard','time'].forEach(k => { const el=document.getElementById('sort-'+k); if(el) el.textContent=''; });
+        const el=document.getElementById('sort-'+key); if(el) el.textContent=sortDir===1?' ↑':' ↓';
+        document.querySelectorAll('thead th').forEach(th => th.classList.remove('sorted'));
+        displayResults();
+    }
+
+    function displayResults() {
+        const container=document.getElementById('resultsContainer'), noRes=document.getElementById('noResultsMessage'), tbody=document.getElementById('resultsTable');
+        if (!filteredStandards.length) { container.classList.add('hidden'); noRes.classList.remove('hidden'); return; }
+        noRes.classList.add('hidden'); container.classList.remove('hidden');
+
+        let sorted=[...filteredStandards].sort((a,b) => {
+            if (sortKey==='time') { const ta=a.is_tba?Infinity:a.time_seconds,tb=b.is_tba?Infinity:b.time_seconds; return (ta-tb)*sortDir; }
+            if (sortKey==='standard') return (getStandardOrder(a.standard_name)-getStandardOrder(b.standard_name))*sortDir;
+            if (sortKey==='event') return ((a.event.event_order||999)-(b.event.event_order||999))*sortDir;
+            if (a.event.event_order!==b.event.event_order) return (a.event.event_order||999)-(b.event.event_order||999);
+            return getStandardOrder(a.standard_name)-getStandardOrder(b.standard_name);
+        });
+
+        tbody.innerHTML = sorted.map(s => `
+            <tr>
+                <td style="font-weight:400;color:var(--text)">${s.event.name}</td>
+                <td><span class="badge ${getCourseBadge(s.event.course)}">${s.event.course}</span></td>
+                <td><span class="badge ${getGenderBadge(s.gender)}">${s.gender}</span></td>
+                <td style="font-size:0.82rem;color:var(--muted)">${s.age_group}</td>
+                <td><span class="badge ${getStandardBadge(s.standard_name)}">${s.standard_name}</span></td>
+                <td class="${s.is_tba?'time-tba':'time-mono'}">${s.formatted_time}</td>
+            </tr>`).join('');
+    }
+
+    function updateFilterSummary() {
+        const age=document.getElementById('ageInput').value, gender=document.getElementById('genderFilter').value,
+              course=document.getElementById('courseFilter').value, q=document.getElementById('eventSearch').value;
+        const tags=[];
+        if (age) tags.push(`Age ${age} (${getAgeGroupsForAge(age).join(', ')})`);
+        if (gender) tags.push(gender);
+        if (course) tags.push(course);
+        if (q) tags.push(`"${q}"`);
+        const el=document.getElementById('filterSummary');
+        el.innerHTML = tags.length
+            ? tags.map(t=>`<span class="filter-tag">${t}</span>`).join('')+`<span>— ${filteredStandards.length} of ${allStandards.length}</span>`
+            : `<span>Showing all ${allStandards.length} standards</span>`;
+    }
+
+    function getCourseBadge(c) { return c==='SCY'?'badge-scy':c==='LCM'?'badge-lcm':'badge-scm'; }
+    function getGenderBadge(g) { return g==='Male'?'badge-male':'badge-female'; }
+    function getStandardBadge(s) { return {'AAAA':'badge-aaaa','AAA':'badge-aaa','AA':'badge-aa','A':'badge-a','BB':'badge-bb','B':'badge-b','AGC':'badge-agc'}[s]||'badge-other'; }
+
+    document.addEventListener('DOMContentLoaded', initializePage);
+</script>
+</body>
+</html>
